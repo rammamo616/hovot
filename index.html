@@ -1,0 +1,1106 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="format-detection" content="telephone=no">
+<title>מי חייב לי</title>
+<meta name="theme-color" content="#141416">
+<meta name="color-scheme" content="dark">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="מי חייב לי">
+<style>
+  /* פלטה: שחור מאט ברקע (60%), בורדו עמוק לכרטיסים (30%), זהב לכפתורים, אייקונים וקווים דקים (10%) */
+  :root {
+    --bg: #141416;
+    --card: #5C0A14;
+    --gold: #D4AF37;
+    --gold-light: #F2D472;
+    --gold-grad: linear-gradient(135deg, #B88E22 0%, #F2D472 50%, #D4AF37 100%);
+    --text: #F5F3EF;
+    --muted: rgba(245, 243, 239, .72);
+    --line: rgba(212, 175, 55, .5);
+    --line-soft: rgba(212, 175, 55, .26);
+    color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); }
+  body {
+    font: 400 1rem/1.45 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Hebrew", "Open Sans", Arial, sans-serif;
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; touch-action: manipulation; }
+  button:active:not(:disabled) { filter: brightness(1.15); }
+  :focus-visible { outline: 3px solid var(--gold-light); outline-offset: 2px; }
+
+  #app {
+    max-width: 34rem;
+    margin: 0 auto;
+    padding: calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 108px);
+  }
+
+  .top { display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
+  .top.home { padding-bottom: 8px; background: var(--gold-grad) bottom / 100% 1px no-repeat; }
+  h1 { margin: 0; font-size: 1.5rem; line-height: 1.25; font-weight: 800; overflow-wrap: anywhere; }
+  h2 { margin: 0 0 10px; font-size: 1.1rem; font-weight: 800; }
+
+  .total { margin: 16px 0 24px; padding: 18px 16px 14px; background: var(--card); border: 1px solid var(--line); border-radius: 18px; }
+  .total h1 { margin-bottom: 10px; font-size: 1.75rem; }
+  .total p { margin: 0; }
+  .label { color: var(--muted); }
+  .total .figure {
+    position: relative;
+    display: inline-block;
+    margin: 2px 0 10px;
+    padding-bottom: 10px;
+    font-size: clamp(2rem, 11vw, 3.4rem);
+    line-height: 1.2;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+  .total .figure::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    height: 6px;
+    background: var(--gold-grad) top / 100% 2px no-repeat, var(--gold-grad) bottom / 100% 2px no-repeat;
+  }
+  .total .figure.long { font-size: clamp(1.5rem, 7.5vw, 2.6rem); }
+
+  .stamp {
+    display: inline-block;
+    padding: 0 10px;
+    color: var(--gold);
+    border: 2px solid currentColor;
+    border-radius: 6px;
+    font-weight: 800;
+    transform: rotate(-7deg);
+  }
+  .total .stamp { margin: 6px 4px; padding: 2px 24px; font-size: 2.2rem; border: 6px double currentColor; }
+
+  .hint { margin: 0 0 18px; padding: 12px; border: 1px dashed var(--gold); border-radius: 12px; font-size: .95rem; }
+  .hint p { margin: 0 0 4px; }
+  .warn { background: var(--card); border: 2px solid var(--gold-light); font-weight: 700; }
+
+  .people, .history { list-style: none; margin: 0; padding: 0; }
+  .people { display: flex; flex-direction: column; gap: 10px; }
+  .people li, .history { background: var(--card); border: 1px solid var(--line); border-radius: 14px; }
+  .history li + li { border-top: 1px solid var(--line-soft); }
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 14px;
+    background: none;
+    border: 0;
+    border-radius: 14px;
+    text-align: start;
+  }
+  .row::after {
+    content: "";
+    flex: none;
+    width: 9px;
+    height: 9px;
+    border: solid var(--gold);
+    border-width: 0 0 2px 2px;
+    transform: rotate(45deg);
+  }
+  .entry { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-block: 10px; padding-inline: 14px 6px; }
+  .main { flex: 1 1 7rem; min-width: 0; display: flex; flex-direction: column; overflow-wrap: anywhere; }
+  .name { font-size: 1.15rem; font-weight: 700; }
+  .title { font-weight: 700; }
+  .sub { color: var(--muted); font-size: .85rem; }
+  .amt { margin-inline-start: auto; font-size: 1.15rem; font-weight: 800; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .gold { color: var(--gold); }
+  .del { flex: none; width: 40px; height: 40px; border: 0; border-radius: 8px; background: none; color: var(--gold); font-size: 1.5rem; line-height: 1; }
+
+  .empty { padding: 28px 14px; text-align: center; color: var(--muted); background: var(--card); border: 1px solid var(--line); border-radius: 14px; }
+
+  .backup { margin-top: 32px; padding-top: 18px; background: var(--gold-grad) top / 100% 1px no-repeat; }
+  .backup p { margin: 0 0 6px; font-size: .92rem; }
+  .backup-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .backup-actions .btn { flex: 1 1 9rem; }
+
+  .link { display: inline-block; padding: 8px 0; background: none; border: 0; color: var(--gold-light); text-decoration: underline; font-weight: 700; }
+  .link-danger { display: block; margin: 28px auto 0; color: var(--muted); font-weight: 400; overflow-wrap: anywhere; }
+
+  .btn {
+    min-height: 52px;
+    padding: 6px 12px;
+    border: 1px solid var(--gold);
+    border-radius: 12px;
+    background: var(--gold-grad);
+    color: var(--bg);
+    font-size: 1.05rem;
+    font-weight: 800;
+  }
+  .btn.outline, .btn.paid { background: transparent; color: var(--gold-light); }
+  .btn.danger { background: var(--text); border-color: var(--text); color: var(--card); }
+  .btn.ghost { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 4px; border: 0; background: none; color: var(--gold); }
+  .btn:disabled { opacity: .4; cursor: default; }
+
+  .bar {
+    position: fixed;
+    inset-inline: 0;
+    bottom: 0;
+    padding: 12px 16px calc(env(safe-area-inset-bottom) + 12px);
+    background: var(--bg);
+    border-top: 1px solid var(--line);
+  }
+  .bar > div { display: flex; gap: 8px; max-width: 32rem; margin: 0 auto; }
+  .bar .btn { flex: 1; }
+
+  dialog.sheet {
+    width: min(34rem, calc(100% - 16px));
+    max-width: none;
+    max-height: calc(100% - 16px);
+    margin: calc(env(safe-area-inset-top) + 8px) auto auto;
+    padding: 0;
+    overflow: auto;
+    border: 1px solid var(--gold);
+    border-radius: 18px;
+    background: var(--card);
+    color: var(--text);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, .6);
+  }
+  dialog.sheet::backdrop { background: rgba(0, 0, 0, .7); }
+  dialog.sheet[open] { animation: drop .16s ease-out; }
+  @keyframes drop { from { transform: translateY(-14px); opacity: 0; } }
+  .sheet-body { padding: 18px 16px 16px; }
+  .sheet-body h2 { margin-bottom: 14px; padding-bottom: 10px; font-size: 1.25rem; background: var(--gold-grad) bottom / 100% 1px no-repeat; overflow-wrap: anywhere; }
+  .sheet-body p { margin: 0 0 12px; overflow-wrap: anywhere; }
+
+  .field { display: block; margin-bottom: 12px; }
+  .field > span { display: block; margin-bottom: 4px; color: var(--muted); font-size: .92rem; }
+  .field input {
+    width: 100%;
+    min-width: 0;
+    padding: 10px 12px;
+    font-size: 1.25rem;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--bg);
+    caret-color: var(--gold-light);
+  }
+  .field input::placeholder { color: rgba(245, 243, 239, .5); }
+  .field input:focus { border-color: var(--gold-light); }
+  .field input[dir="ltr"] { text-align: right; }
+  .pair { display: flex; gap: 10px; }
+  .pair .field { flex: 1; min-width: 0; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }
+  .chip { min-height: 40px; padding: 0 14px; border: 1px solid var(--gold); border-radius: 999px; background: var(--bg); color: var(--gold-light); font-weight: 700; }
+  .sheet-body .preview { min-height: 1.5em; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .sheet-body .error { padding-inline-start: 10px; border-inline-start: 3px solid var(--gold-light); font-weight: 700; }
+  .sheet-body .error:empty { display: none; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .actions .btn { flex: 1 1 8rem; }
+
+  #toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(env(safe-area-inset-bottom) + 94px);
+    width: max-content;
+    max-width: calc(100% - 32px);
+    padding: 10px 16px;
+    border: 1px solid var(--gold);
+    border-radius: 12px;
+    background: var(--card);
+    color: var(--text);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, .5);
+    font-weight: 700;
+    text-align: center;
+    pointer-events: none;
+    opacity: 0;
+    transform: translate(-50%, 8px);
+    transition: opacity .2s, transform .2s;
+  }
+  #toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<main id="app"></main>
+<div id="toast" role="status" aria-live="polite"></div>
+<input type="file" id="restore-input" accept="application/pdf,.pdf" hidden>
+<noscript>האפליקציה צריכה JavaScript כדי לעבוד.</noscript>
+
+<script>
+'use strict';
+
+const KEY = 'mi-chayav-li:v1';
+const HINT_KEY = 'mi-chayav-li:hint-closed';
+const APP_ID = 'mi-chayav-li';
+const MAX_AGOROT = 10000000000; // 100 מיליון ₪
+const SAVE_FAILED = 'השמירה נכשלה והפעולה לא נרשמה. בדוק שיש מקום פנוי בטלפון.';
+
+/* ---------- כסף, שעות, תאריכים ----------
+   כל סכום נשמר באגורות (מספר שלם), כדי שלא יהיו טעויות עיגול. */
+
+const num = abs => (abs / 100).toLocaleString('en-US', { minimumFractionDigits: abs % 100 ? 2 : 0, maximumFractionDigits: 2 });
+const ltr = s => '\u2066' + s + '\u2069';
+const money = (agorot, plus = false) => ltr((agorot < 0 ? '−' : plus ? '+' : '') + num(Math.abs(agorot))) + '\u00A0₪';
+const hm = minutes => Math.floor(minutes / 60) + ':' + String(minutes % 60).padStart(2, '0');
+const hoursCost = (minutes, rate) => Math.round(minutes * rate / 60);
+const plain = agorot => String(agorot / 100);
+
+function parseAmount(value) {
+  let s = String(value ?? '').replace(/[\s₪]/g, '');
+  s = /^\d{1,3}(,\d{3})+(\.\d{1,2})?$/.test(s) ? s.replace(/,/g, '') : s.replace(',', '.');
+  if (!/^(\d+(\.\d{0,2})?|\.\d{1,2})$/.test(s)) return null;
+  const agorot = Math.round(Number(s) * 100);
+  return agorot > 0 && agorot <= MAX_AGOROT ? agorot : null;
+}
+
+function parseCount(value) {
+  const s = String(value ?? '').trim();
+  if (s === '') return 0;
+  return /^\d{1,5}$/.test(s) ? Number(s) : null;
+}
+
+const dateFmt = new Intl.DateTimeFormat('he-IL', { day: 'numeric', month: 'numeric', year: 'numeric' });
+const timeFmt = new Intl.DateTimeFormat('he-IL', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+const fmtDate = ts => dateFmt.format(ts);
+const fmtDateTime = ts => dateFmt.format(ts) + ' ' + timeFmt.format(ts);
+const peopleCount = n => n === 1 ? 'אדם אחד' : n + ' אנשים';
+
+/* ---------- נתונים ---------- */
+
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const emptyState = () => ({ version: 1, people: [], lastRate: null, lastBackupAt: null });
+const isMoney = n => Number.isInteger(n) && n >= 0 && n <= MAX_AGOROT;
+const text = (v, max) => String(v ?? '').slice(0, max);
+
+function normalize(data) {
+  if (!data || !Array.isArray(data.people)) throw new Error('bad data');
+  return {
+    version: 1,
+    lastRate: isMoney(data.lastRate) ? data.lastRate : null,
+    lastBackupAt: Number.isFinite(data.lastBackupAt) ? data.lastBackupAt : null,
+    people: data.people.map(p => ({
+      id: text(p.id, 40) || uid(),
+      name: text(p.name, 60),
+      createdAt: Number(p.createdAt) || Date.now(),
+      lastRate: isMoney(p.lastRate) ? p.lastRate : null,
+      entries: (Array.isArray(p.entries) ? p.entries : []).map(e => {
+        if (!['amount', 'hours', 'payment'].includes(e.type) || !isMoney(e.agorot)) throw new Error('bad entry');
+        const entry = { id: text(e.id, 40) || uid(), type: e.type, agorot: e.agorot, at: Number(e.at) || Date.now(), note: text(e.note, 120) };
+        if (e.type === 'hours') {
+          if (!Number.isInteger(e.minutes) || !isMoney(e.rate)) throw new Error('bad entry');
+          entry.minutes = e.minutes;
+          entry.rate = e.rate;
+        }
+        return entry;
+      })
+    }))
+  };
+}
+
+let loadProblem = null;
+
+function loadState() {
+  let raw;
+  try { raw = localStorage.getItem(KEY); }
+  catch { loadProblem = 'הדפדפן חוסם שמירה בטלפון (אולי גלישה פרטית). אל תרשום כאן עד שזה מסתדר.'; return emptyState(); }
+  if (raw === null) return emptyState();
+  try { return normalize(JSON.parse(raw)); }
+  catch {
+    try { localStorage.setItem(KEY + ':damaged', raw); } catch {}
+    loadProblem = 'לא הצלחתי לקרוא את הנתונים השמורים. שחזר מגיבוי.';
+    return emptyState();
+  }
+}
+
+let state = loadState();
+
+function commit(mutate) {
+  const next = structuredClone(state);
+  mutate(next);
+  try { localStorage.setItem(KEY, JSON.stringify(next)); }
+  catch { toast(SAVE_FAILED); return false; }
+  state = next;
+  navigator.storage?.persist?.().catch(() => {});
+  render();
+  return true;
+}
+
+const findPerson = (id, from = state) => from.people.find(p => p.id === id);
+const signed = e => e.type === 'payment' ? -e.agorot : e.agorot;
+const balanceOf = p => p.entries.reduce((sum, e) => sum + signed(e), 0);
+const totalOwed = data => data.people.reduce((sum, p) => sum + Math.max(0, balanceOf(p)), 0);
+const totalCredit = data => data.people.reduce((sum, p) => sum + Math.max(0, -balanceOf(p)), 0);
+const byBalance = data => [...data.people].sort((a, b) => balanceOf(b) - balanceOf(a) || a.name.localeCompare(b.name, 'he'));
+
+function describe(e) {
+  if (e.type === 'hours') return ltr(hm(e.minutes)) + ' שעות × ' + money(e.rate);
+  return e.type === 'payment' ? 'תשלום' : 'סכום';
+}
+
+function addEntry(personId, fields) {
+  return commit(s => {
+    const p = findPerson(personId, s);
+    p.entries.push({ id: uid(), at: Date.now(), ...fields });
+    if (fields.type === 'hours') p.lastRate = s.lastRate = fields.rate;
+  });
+}
+
+/* ---------- בניית המסך ---------- */
+
+function h(tag, props, ...kids) {
+  const el = document.createElement(tag);
+  for (const [key, value] of Object.entries(props || {})) {
+    if (value === null || value === undefined || value === false) continue;
+    if (key === 'class') el.className = value;
+    else if (key.startsWith('on')) el.addEventListener(key.slice(2), value);
+    else el.setAttribute(key, value === true ? '' : value);
+  }
+  for (const kid of kids.flat(Infinity)) {
+    if (kid !== null && kid !== undefined && kid !== false) el.append(kid);
+  }
+  return el;
+}
+
+const app = document.getElementById('app');
+const bar = (...buttons) => h('nav', { class: 'bar' }, h('div', null, buttons));
+
+let currentId = history.state?.person ?? null;
+
+function render() {
+  const person = currentId && findPerson(currentId);
+  if (!person) currentId = null;
+  app.replaceChildren(...(person ? personScreen(person) : homeScreen()).flat().filter(Boolean));
+}
+
+function openPerson(id) {
+  currentId = id;
+  history.pushState({ person: id }, '');
+  render();
+  window.scrollTo(0, 0);
+}
+
+function goHome() {
+  if (history.state?.person) history.back();
+  else { currentId = null; render(); }
+}
+
+window.addEventListener('popstate', ev => {
+  closeSheets();
+  currentId = ev.state?.person ?? null;
+  render();
+  window.scrollTo(0, 0);
+});
+
+window.addEventListener('storage', ev => {
+  if (ev.key === KEY) { state = loadState(); render(); }
+});
+
+/* ---------- מסך ראשי ---------- */
+
+const isIOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const isInstalled = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+
+function installHint() {
+  if (isInstalled() || !(isIOS() || /Android/.test(navigator.userAgent))) return null;
+  try { if (localStorage.getItem(HINT_KEY)) return null; } catch {}
+  const box = h('aside', { class: 'hint' },
+    h('p', null, isIOS()
+      ? 'לפני שמתחילים לרשום: ב-Safari בחר "שיתוף", אז "הוסף למסך הבית", ותפתח מהאייקון. מה שנרשם כאן בדפדפן לא עובר לאייקון.'
+      : 'כדי שזה יעבוד כמו אפליקציה: בתפריט ⋮ של Chrome בחר "התקנה" או "הוספה למסך הבית", ותפתח מהאייקון.'),
+    h('button', { class: 'link', type: 'button', onclick: () => {
+      try { localStorage.setItem(HINT_KEY, '1'); } catch {}
+      box.remove();
+    } }, 'הבנתי'));
+  return box;
+}
+
+function balanceTag(p) {
+  const balance = balanceOf(p);
+  if (balance > 0) return h('span', { class: 'amt' }, money(balance));
+  if (balance < 0) return h('span', { class: 'amt gold' }, 'מראש ' + money(-balance));
+  if (p.entries.length) return h('span', { class: 'stamp' }, 'שולם');
+  return h('span', { class: 'amt sub' }, money(0));
+}
+
+function personRow(p) {
+  const last = p.entries.reduce((max, e) => Math.max(max, e.at), 0);
+  return h('li', null,
+    h('button', { class: 'row', type: 'button', onclick: () => openPerson(p.id) },
+      h('span', { class: 'main' },
+        h('span', { class: 'name' }, h('bdi', null, p.name)),
+        h('span', { class: 'sub' }, last ? 'עדכון אחרון ' + fmtDate(last) : 'עוד לא נרשם כלום')),
+      balanceTag(p)));
+}
+
+function homeScreen() {
+  const debtors = state.people.filter(p => balanceOf(p) > 0).length;
+  const credit = totalCredit(state);
+  return [
+    h('header', { class: 'top home' }, h('h1', null, 'מי חייב לי')),
+    h('section', { class: 'total' },
+      h('p', { class: 'label' }, 'סך הכול חייבים לך'),
+      figure(totalOwed(state), 'grand-total'),
+      h('p', { class: 'sub' }, debtors === 0 ? 'אף אחד לא חייב לך כרגע' : debtors === 1 ? 'מאדם אחד' : 'מ-' + debtors + ' אנשים'),
+      credit > 0 && h('p', { class: 'sub gold' }, 'קיבלת מראש ' + money(credit))),
+    loadProblem && h('aside', { class: 'hint warn', role: 'alert' }, h('p', null, loadProblem)),
+    installHint(),
+    state.people.length
+      ? h('ul', { class: 'people' }, byBalance(state).map(personRow))
+      : h('p', { class: 'empty' }, 'הפנקס ריק. לחץ "+ אדם חדש" ותרשום את הראשון.'),
+    h('section', { class: 'backup' },
+      h('h2', null, 'גיבוי'),
+      h('p', null, 'הנתונים נשמרים רק בטלפון הזה. אם הם נמחקים, רק גיבוי יחזיר אותם.'),
+      h('p', { class: 'sub' }, state.lastBackupAt ? 'גיבוי אחרון: ' + fmtDateTime(state.lastBackupAt) : 'עוד לא עשית גיבוי'),
+      h('div', { class: 'backup-actions' },
+        h('button', { class: 'btn outline', type: 'button', onclick: doBackup, disabled: !state.people.length }, 'גיבוי והורדת PDF'),
+        h('button', { class: 'btn outline', type: 'button', onclick: () => restoreInput.click() }, 'שחזור מגיבוי'))),
+    bar(h('button', { class: 'btn', type: 'button', onclick: newPersonSheet }, '+ אדם חדש'))
+  ];
+}
+
+/* ---------- מסך של אדם ---------- */
+
+function backIcon() {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  for (const [k, v] of Object.entries({ viewBox: '0 0 24 24', width: 22, height: 22, fill: 'none', stroke: 'currentColor', 'stroke-width': 2.5, 'aria-hidden': 'true' })) svg.setAttribute(k, v);
+  const path = document.createElementNS(ns, 'path');
+  path.setAttribute('d', 'M9 5l7 7-7 7');
+  svg.append(path);
+  return svg;
+}
+
+function figure(agorot, id, extra = '') {
+  const value = money(agorot);
+  return h('p', { class: 'figure ' + (value.length > 14 ? 'long ' : '') + extra, id }, value);
+}
+
+function balanceBlock(p) {
+  const balance = balanceOf(p);
+  if (balance > 0) return [h('p', { class: 'label' }, 'נשאר לשלם לך'), figure(balance, 'balance')];
+  if (balance < 0) return [h('p', { class: 'label' }, 'שולם מראש'), figure(-balance, 'balance', 'gold')];
+  if (p.entries.length) return h('p', { class: 'stamp', id: 'balance' }, 'שולם');
+  return h('p', { class: 'label', id: 'balance' }, 'עוד אין חוב');
+}
+
+function entryRow(p, e) {
+  return h('li', { class: 'entry' },
+    h('div', { class: 'main' },
+      h('span', { class: 'title' }, describe(e)),
+      h('span', { class: 'sub' }, fmtDateTime(e.at)),
+      e.note && h('span', { class: 'sub' }, h('bdi', null, e.note))),
+    h('span', { class: e.type === 'payment' ? 'amt gold' : 'amt' }, money(signed(e), true)),
+    h('button', { class: 'del', type: 'button', 'aria-label': 'מחיקת השורה', onclick: () => deleteEntrySheet(p.id, e.id) }, '×'));
+}
+
+function personScreen(p) {
+  const entries = [...p.entries].reverse().sort((a, b) => b.at - a.at);
+  return [
+    h('header', { class: 'top' },
+      h('button', { class: 'btn ghost', type: 'button', onclick: goHome }, backIcon(), 'חזרה'),
+      h('button', { class: 'btn ghost', type: 'button', onclick: () => renameSheet(p.id) }, 'שינוי שם')),
+    h('section', { class: 'total' }, h('h1', null, h('bdi', null, p.name)), balanceBlock(p)),
+    entries.length
+      ? h('section', null, h('h2', null, 'היסטוריה'), h('ul', { class: 'history' }, entries.map(e => entryRow(p, e))))
+      : h('p', { class: 'empty' }, 'מוסיפים סכום או שעות מהכפתורים למטה.'),
+    h('button', { class: 'link link-danger', type: 'button', onclick: () => deletePersonSheet(p.id) }, 'מחיקת ', h('bdi', null, p.name), ' מהפנקס'),
+    bar(
+      h('button', { class: 'btn', type: 'button', onclick: () => amountSheet(p.id) }, '+ סכום'),
+      h('button', { class: 'btn', type: 'button', onclick: () => hoursSheet(p.id) }, '+ שעות'),
+      h('button', { class: 'btn paid', type: 'button', onclick: () => paymentSheet(p.id) }, 'שילם'))
+  ];
+}
+
+/* ---------- חלוניות ---------- */
+
+function closeSheets() {
+  document.querySelectorAll('dialog[open]').forEach(d => d.close());
+}
+
+function openSheet(title, content) {
+  closeSheets();
+  const dialog = h('dialog', { class: 'sheet', 'aria-label': title });
+  const close = () => dialog.close();
+  dialog.addEventListener('close', () => dialog.remove());
+  dialog.addEventListener('click', ev => { if (ev.target === dialog) close(); });
+  dialog.append(h('div', { class: 'sheet-body' }, h('h2', null, title), content(close)));
+  document.body.append(dialog);
+  dialog.showModal();
+}
+
+const field = (label, input) => h('label', { class: 'field' }, h('span', null, label), input);
+const textInput = props => h('input', { type: 'text', autocomplete: 'off', enterkeyhint: 'done', ...props });
+const moneyInput = props => textInput({ inputmode: 'decimal', dir: 'ltr', ...props });
+const countInput = props => textInput({ inputmode: 'numeric', dir: 'ltr', ...props });
+const previewLine = () => h('p', { class: 'preview', 'aria-live': 'polite' });
+const errorLine = () => h('p', { class: 'error', role: 'alert' });
+const cancelButton = (close, label = 'ביטול') => h('button', { class: 'btn outline', type: 'button', onclick: close }, label);
+const actions = (...buttons) => h('div', { class: 'actions' }, buttons);
+
+function newPersonSheet() {
+  openSheet('אדם חדש', close => {
+    const name = textInput({ autofocus: true, maxlength: 60 });
+    const amount = moneyInput({});
+    const error = errorLine();
+    return h('form', { novalidate: true, onsubmit: ev => {
+      ev.preventDefault();
+      const clean = name.value.trim().replace(/\s+/g, ' ');
+      const agorot = parseAmount(amount.value);
+      if (!clean) { error.textContent = 'כתוב שם.'; name.focus(); return; }
+      if (state.people.some(p => p.name.toLowerCase() === clean.toLowerCase())) { error.textContent = 'השם הזה כבר בפנקס. הוסף שם משפחה או כינוי.'; name.focus(); return; }
+      if (amount.value.trim() && !agorot) { error.textContent = 'הסכום לא תקין. כתוב מספר כמו 30 או 12.50, או השאר ריק.'; amount.focus(); return; }
+      const id = uid();
+      const ok = commit(s => s.people.push({
+        id, name: clean, createdAt: Date.now(), lastRate: null,
+        entries: agorot ? [{ id: uid(), type: 'amount', agorot, at: Date.now(), note: '' }] : []
+      }));
+      if (!ok) { error.textContent = SAVE_FAILED; return; }
+      close();
+      openPerson(id);
+    } },
+      field('שם', name),
+      field('כמה כבר חייב לך, בשקלים? (לא חובה)', amount),
+      error,
+      actions(h('button', { class: 'btn', type: 'submit' }, 'הוסף לפנקס'), cancelButton(close)));
+  });
+}
+
+function amountSheet(personId) {
+  const balance = balanceOf(findPerson(personId));
+  openSheet('הוספת סכום', close => {
+    const amount = moneyInput({ autofocus: true });
+    const note = textInput({ maxlength: 120, placeholder: 'למשל: חומרים' });
+    const preview = previewLine();
+    const error = errorLine();
+    const update = () => {
+      const agorot = parseAmount(amount.value);
+      error.textContent = '';
+      preview.textContent = agorot ? 'החוב אחרי ההוספה: ' + money(balance + agorot) : '';
+    };
+    amount.addEventListener('input', update);
+    const chips = h('div', { class: 'chips' }, [10, 20, 30, 50, 100].map(n =>
+      h('button', { class: 'chip', type: 'button', onclick: () => {
+        amount.value = plain((parseAmount(amount.value) || 0) + n * 100);
+        update();
+      } }, ltr('+' + n))));
+    return h('form', { novalidate: true, onsubmit: ev => {
+      ev.preventDefault();
+      const agorot = parseAmount(amount.value);
+      if (!agorot) { error.textContent = 'כתוב סכום גדול מאפס, למשל 30 או 12.50.'; amount.focus(); return; }
+      if (!addEntry(personId, { type: 'amount', agorot, note: note.value.trim() })) { error.textContent = SAVE_FAILED; return; }
+      close();
+      toast('נוספו ' + money(agorot));
+    } },
+      field('כמה? (₪)', amount),
+      chips,
+      field('בשביל מה? (לא חובה)', note),
+      preview,
+      error,
+      actions(h('button', { class: 'btn', type: 'submit' }, 'הוסף'), cancelButton(close)));
+  });
+}
+
+function hoursSheet(personId) {
+  const person = findPerson(personId);
+  const lastRate = person.lastRate || state.lastRate;
+  openSheet('הוספה לפי שעות', close => {
+    const hours = countInput({ autofocus: true, placeholder: '0' });
+    const minutes = countInput({ placeholder: '0' });
+    const rate = moneyInput({ value: lastRate ? plain(lastRate) : '' });
+    const note = textInput({ maxlength: 120, placeholder: 'למשל: עבודה ביום שני' });
+    const preview = previewLine();
+    const error = errorLine();
+
+    const read = () => {
+      const hh = parseCount(hours.value);
+      const mm = parseCount(minutes.value);
+      const perHour = parseAmount(rate.value);
+      if (hh === null || mm === null) return { problem: 'בשעות ובדקות כותבים מספר שלם בלבד.', at: hh === null ? hours : minutes };
+      const total = hh * 60 + mm;
+      if (!total) return { problem: 'כתוב כמה שעות או דקות עבדת.', at: hours };
+      if (!perHour) return { problem: 'כתוב תעריף לשעה, למשל 50.', at: rate };
+      const agorot = hoursCost(total, perHour);
+      if (!agorot || agorot > MAX_AGOROT) return { problem: 'יוצא סכום לא הגיוני. בדוק את המספרים.', at: rate };
+      return { minutes: total, rate: perHour, agorot };
+    };
+    const update = () => {
+      const v = read();
+      error.textContent = '';
+      preview.textContent = v.problem ? '' : ltr(hm(v.minutes)) + ' שעות × ' + money(v.rate) + ' = ' + money(v.agorot);
+    };
+    [hours, minutes, rate].forEach(input => input.addEventListener('input', update));
+
+    return h('form', { novalidate: true, onsubmit: ev => {
+      ev.preventDefault();
+      const v = read();
+      if (v.problem) { error.textContent = v.problem; v.at.focus(); return; }
+      if (!addEntry(personId, { type: 'hours', agorot: v.agorot, minutes: v.minutes, rate: v.rate, note: note.value.trim() })) { error.textContent = SAVE_FAILED; return; }
+      close();
+      toast('נוספו ' + money(v.agorot));
+    } },
+      h('div', { class: 'pair' }, field('שעות', hours), field('דקות', minutes)),
+      field('תעריף לשעה (₪)', rate),
+      field('הערה (לא חובה)', note),
+      preview,
+      error,
+      actions(h('button', { class: 'btn', type: 'submit' }, 'הוסף'), cancelButton(close)));
+  });
+}
+
+function paymentSheet(personId) {
+  const balance = balanceOf(findPerson(personId));
+  openSheet('רישום תשלום', close => {
+    const amount = moneyInput({ autofocus: true });
+    const note = textInput({ maxlength: 120, placeholder: 'למשל: מזומן, ביט' });
+    const preview = previewLine();
+    const error = errorLine();
+    const update = () => {
+      const agorot = parseAmount(amount.value);
+      error.textContent = '';
+      if (!agorot) preview.textContent = '';
+      else if (agorot > balance) preview.textContent = 'זה יותר מהחוב. ' + money(agorot - Math.max(balance, 0)) + ' יירשמו כתשלום מראש.';
+      else preview.textContent = 'יישאר לשלם: ' + money(balance - agorot);
+    };
+    amount.addEventListener('input', update);
+    return h('form', { novalidate: true, onsubmit: ev => {
+      ev.preventDefault();
+      const agorot = parseAmount(amount.value);
+      if (!agorot) { error.textContent = 'כתוב כמה קיבלת.'; amount.focus(); return; }
+      if (!addEntry(personId, { type: 'payment', agorot, note: note.value.trim() })) { error.textContent = SAVE_FAILED; return; }
+      close();
+      toast('התשלום נרשם');
+    } },
+      field('כמה קיבלת? (₪)', amount),
+      balance > 0 && h('div', { class: 'chips' },
+        h('button', { class: 'chip', type: 'button', onclick: () => { amount.value = plain(balance); update(); } }, 'כל החוב: ' + money(balance))),
+      field('הערה (לא חובה)', note),
+      preview,
+      error,
+      actions(h('button', { class: 'btn', type: 'submit' }, 'רשום תשלום'), cancelButton(close)));
+  });
+}
+
+function renameSheet(personId) {
+  const person = findPerson(personId);
+  openSheet('שינוי שם', close => {
+    const name = textInput({ autofocus: true, maxlength: 60, value: person.name });
+    const error = errorLine();
+    return h('form', { novalidate: true, onsubmit: ev => {
+      ev.preventDefault();
+      const clean = name.value.trim().replace(/\s+/g, ' ');
+      if (!clean) { error.textContent = 'כתוב שם.'; return; }
+      if (state.people.some(p => p.id !== personId && p.name.toLowerCase() === clean.toLowerCase())) { error.textContent = 'השם הזה כבר בפנקס.'; return; }
+      if (!commit(s => { findPerson(personId, s).name = clean; })) { error.textContent = SAVE_FAILED; return; }
+      close();
+    } },
+      field('שם', name),
+      error,
+      actions(h('button', { class: 'btn', type: 'submit' }, 'שמור'), cancelButton(close)));
+  });
+}
+
+function deleteEntrySheet(personId, entryId) {
+  const entry = findPerson(personId).entries.find(e => e.id === entryId);
+  openSheet('למחוק את השורה?', close => [
+    h('p', null, describe(entry) + ', ' + money(signed(entry), true)),
+    h('p', { class: 'sub' }, fmtDateTime(entry.at)),
+    actions(
+      h('button', { class: 'btn danger', type: 'button', onclick: () => {
+        const ok = commit(s => {
+          const p = findPerson(personId, s);
+          p.entries = p.entries.filter(e => e.id !== entryId);
+        });
+        close();
+        if (ok) toast('השורה נמחקה');
+      } }, 'מחק שורה'),
+      cancelButton(close))
+  ]);
+}
+
+function deletePersonSheet(personId) {
+  const person = findPerson(personId);
+  const balance = balanceOf(person);
+  openSheet('למחוק את \u2068' + person.name + '\u2069?', close => [
+    h('p', null, (balance > 0 ? 'עדיין נשאר לשלם לך ' + money(balance) + '. ' : '') + 'כל ההיסטוריה תימחק ואי אפשר לבטל.'),
+    actions(
+      h('button', { class: 'btn danger', type: 'button', onclick: () => {
+        const ok = commit(s => { s.people = s.people.filter(p => p.id !== personId); });
+        close();
+        if (ok) { goHome(); toast('נמחק מהפנקס'); }
+      } }, 'מחק'),
+      cancelButton(close))
+  ]);
+}
+
+function messageSheet(title, message) {
+  openSheet(title, close => [h('p', null, message), actions(cancelButton(close, 'סגור'))]);
+}
+
+let toastTimer;
+function toast(message) {
+  const el = document.getElementById('toast');
+  el.textContent = message;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+}
+
+/* ---------- גיבוי: דוח PDF שאפשר גם לשחזר ממנו ----------
+   כל עמוד מצויר על קנבס (כך העברית יוצאת נכון, בלי ספריות ובלי אינטרנט),
+   ובתוך ה-PDF מצורפים הנתונים עצמם לצורך שחזור. */
+
+const PAGE_W = 1240;
+const PAGE_H = 1754;
+const MARGIN = 90;
+const PDF_FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Hebrew", "Open Sans", Arial, sans-serif';
+const PDF_BG = '#141416';
+const PDF_CARD = '#5C0A14';
+const PDF_GOLD = '#D4AF37';
+const PDF_TEXT = '#F5F3EF';
+const PDF_MUTED = 'rgba(245, 243, 239, .72)';
+const PDF_LINE = 'rgba(212, 175, 55, .35)';
+const fontOf = (size, weight = 400) => weight + ' ' + size + 'px ' + PDF_FONT;
+
+function newCanvas() {
+  const canvas = document.createElement('canvas');
+  canvas.width = PAGE_W;
+  canvas.height = PAGE_H;
+  canvas.dir = 'rtl';
+  const ctx = canvas.getContext('2d');
+  ctx.direction = 'rtl';
+  return { canvas, ctx };
+}
+
+function goldGradient(ctx, from, to) {
+  const gradient = ctx.createLinearGradient(from, 0, to, 0);
+  gradient.addColorStop(0, '#B88E22');
+  gradient.addColorStop(.5, '#F2D472');
+  gradient.addColorStop(1, PDF_GOLD);
+  return gradient;
+}
+
+function roundedPath(ctx, x, y, width, height, radius) {
+  ctx.beginPath();
+  ctx.moveTo(x + radius, y);
+  ctx.arcTo(x + width, y, x + width, y + height, radius);
+  ctx.arcTo(x + width, y + height, x, y + height, radius);
+  ctx.arcTo(x, y + height, x, y, radius);
+  ctx.arcTo(x, y, x + width, y, radius);
+  ctx.closePath();
+}
+
+function wrapText(ctx, value, width) {
+  const lines = [];
+  let line = '';
+  for (let word of value.split(/[ \t\n]+/).filter(Boolean)) {
+    const candidate = line ? line + ' ' + word : word;
+    if (ctx.measureText(candidate).width <= width) { line = candidate; continue; }
+    if (line) lines.push(line);
+    while (ctx.measureText(word).width > width && word.length > 1) {
+      let cut = word.length - 1;
+      while (cut > 1 && ctx.measureText(word.slice(0, cut)).width > width) cut--;
+      lines.push(word.slice(0, cut));
+      word = word.slice(cut);
+    }
+    line = word;
+  }
+  if (line) lines.push(line);
+  return lines.length ? lines : [''];
+}
+
+function layoutReport(data, now) {
+  const { ctx: ruler } = newCanvas();
+  const pages = [[]];
+  const bottom = PAGE_H - 130;
+  const right = PAGE_W - MARGIN;
+  const textRight = right - 28;
+  const textLeft = MARGIN + 28;
+  let y = MARGIN;
+
+  const add = op => pages[pages.length - 1].push(op);
+  const widthOf = (value, size, weight) => { ruler.font = fontOf(size, weight); return ruler.measureText(value).width; };
+  const write = (value, x, atY, size, { weight = 400, color = PDF_TEXT, align = 'right' } = {}) => add(ctx => {
+    ctx.font = fontOf(size, weight);
+    ctx.fillStyle = color;
+    ctx.textAlign = align;
+    ctx.fillText(value, x, atY);
+  });
+  const rule = atY => add(ctx => {
+    ctx.fillStyle = PDF_LINE;
+    ctx.fillRect(MARGIN, atY, right - MARGIN, 2);
+  });
+  const goldRule = (atY, from = MARGIN, to = right) => add(ctx => {
+    ctx.fillStyle = goldGradient(ctx, from, to);
+    ctx.fillRect(from, atY, to - from, 3);
+  });
+  const card = (top, height) => add(ctx => {
+    roundedPath(ctx, MARGIN, top, right - MARGIN, height, 20);
+    ctx.fillStyle = PDF_CARD;
+    ctx.fill();
+    ctx.strokeStyle = PDF_LINE;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  });
+  const lines = (value, width, size, weight) => { ruler.font = fontOf(size, weight); return wrapText(ruler, value, width); };
+  const ensure = height => {
+    if (y + height <= bottom) return false;
+    pages.push([]);
+    y = MARGIN;
+    return true;
+  };
+
+  y += 50;
+  write('דוח חובות', right, y, 56, { weight: 800 });
+  y += 48;
+  write('הופק ב-' + fmtDateTime(now), right, y, 26, { color: PDF_MUTED });
+
+  const credit = totalCredit(data);
+  const total = money(totalOwed(data));
+  const cardTop = y + 36;
+  const cardHeight = credit > 0 ? 222 : 176;
+  card(cardTop, cardHeight);
+  write('סך הכול חייבים לך', textRight, cardTop + 52, 28, { color: PDF_MUTED });
+  write(total, textRight, cardTop + 124, 60, { weight: 800 });
+  const totalWidth = widthOf(total, 60, 800);
+  goldRule(cardTop + 141, textRight - totalWidth, textRight);
+  goldRule(cardTop + 150, textRight - totalWidth, textRight);
+  if (credit > 0) write('קיבלת מראש ' + money(credit), textRight, cardTop + 198, 26, { color: PDF_GOLD });
+  y = cardTop + cardHeight;
+
+  y += 70;
+  write('סיכום לפי אנשים', right, y, 34, { weight: 800 });
+  y += 22;
+  goldRule(y);
+  for (const p of byBalance(data)) {
+    const nameLines = lines(p.name, 640, 28, 400);
+    ensure(24 + nameLines.length * 38);
+    y += 40;
+    nameLines.forEach((line, i) => write(line, textRight, y + i * 38, 28));
+    const balance = balanceOf(p);
+    const settled = balance === 0 && p.entries.length > 0;
+    const label = balance < 0 ? 'מראש ' + money(-balance) : settled ? 'שולם' : money(balance);
+    write(label, textLeft, y, 28, { weight: 700, align: 'left', color: balance < 0 || settled ? PDF_GOLD : PDF_TEXT });
+    y += (nameLines.length - 1) * 38 + 18;
+    rule(y);
+  }
+
+  const descRight = textRight - 290;
+  const descWidth = descRight - textLeft - 220;
+
+  const tableHead = (title, balanceText) => {
+    const titleLines = lines(title, 600, 34, 800);
+    const height = 36 + titleLines.length * 44;
+    card(y, height);
+    titleLines.forEach((line, i) => write(line, textRight, y + 52 + i * 44, 34, { weight: 800 }));
+    write(balanceText, textLeft, y + 52, 30, { weight: 800, align: 'left' });
+    y += height + 36;
+    write('תאריך', textRight, y, 22, { color: PDF_MUTED });
+    write('פירוט', descRight, y, 22, { color: PDF_MUTED });
+    write('סכום', textLeft, y, 22, { color: PDF_MUTED, align: 'left' });
+    y += 14;
+    goldRule(y);
+  };
+
+  for (const p of byBalance(data).filter(p => p.entries.length)) {
+    const balance = balanceOf(p);
+    const balanceText = balance > 0 ? 'נשאר: ' + money(balance) : balance < 0 ? 'מראש: ' + money(-balance) : 'שולם';
+    y += 40;
+    ensure(240);
+    tableHead(p.name, balanceText);
+    for (const e of [...p.entries].sort((a, b) => a.at - b.at)) {
+      const desc = lines(describe(e) + (e.note ? ', \u2068' + e.note + '\u2069' : ''), descWidth, 26, 400);
+      if (ensure(24 + desc.length * 36)) tableHead(p.name + ' (המשך)', balanceText);
+      y += 36;
+      write(fmtDateTime(e.at), textRight, y, 23, { color: PDF_MUTED });
+      desc.forEach((line, i) => write(line, descRight, y + i * 36, 26));
+      write(money(signed(e), true), textLeft, y, 26, { weight: 700, align: 'left', color: e.type === 'payment' ? PDF_GOLD : PDF_TEXT });
+      y += (desc.length - 1) * 36 + 16;
+      rule(y);
+    }
+  }
+  return pages;
+}
+
+function base64FromBytes(bytes) {
+  let binary = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  return btoa(binary);
+}
+const bytesFromBase64 = value => Uint8Array.from(atob(value), c => c.charCodeAt(0));
+
+function writePdf(images, attachment) {
+  const encoder = new TextEncoder();
+  const parts = [];
+  const offsets = [];
+  let size = 0;
+  const put = chunk => {
+    const bytes = typeof chunk === 'string' ? encoder.encode(chunk) : chunk;
+    parts.push(bytes);
+    size += bytes.length;
+  };
+  const object = (id, dict, stream) => {
+    offsets[id] = size;
+    put(id + ' 0 obj\n<< ' + dict + (stream ? ' /Length ' + stream.length : '') + ' >>\n');
+    if (stream) { put('stream\n'); put(stream); put('\nendstream\n'); }
+    put('endobj\n');
+  };
+  const pageId = i => 5 + i * 3;
+
+  put('%PDF-1.7\n');
+  put(new Uint8Array([37, 226, 227, 207, 211, 10]));
+  object(1, '/Type /Catalog /Pages 2 0 R /Names << /EmbeddedFiles << /Names [(backup.txt) 3 0 R] >> >>');
+  object(2, '/Type /Pages /Count ' + images.length + ' /Kids [' + images.map((_, i) => pageId(i) + ' 0 R').join(' ') + ']');
+  object(3, '/Type /Filespec /F (backup.txt) /UF (backup.txt) /EF << /F 4 0 R >>');
+  object(4, '/Type /EmbeddedFile', encoder.encode(attachment));
+  images.forEach((jpeg, i) => {
+    const id = pageId(i);
+    object(id, '/Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im0 ' + (id + 2) + ' 0 R >> >> /Contents ' + (id + 1) + ' 0 R');
+    object(id + 1, '', encoder.encode('q 595.28 0 0 841.89 0 0 cm /Im0 Do Q'));
+    object(id + 2, '/Type /XObject /Subtype /Image /Width ' + PAGE_W + ' /Height ' + PAGE_H + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode', jpeg);
+  });
+
+  const count = 5 + images.length * 3;
+  const xref = size;
+  put('xref\n0 ' + count + '\n0000000000 65535 f \n');
+  for (let id = 1; id < count; id++) put(String(offsets[id]).padStart(10, '0') + ' 00000 n \n');
+  put('trailer\n<< /Size ' + count + ' /Root 1 0 R >>\nstartxref\n' + xref + '\n%%EOF\n');
+
+  const out = new Uint8Array(size);
+  let position = 0;
+  for (const part of parts) { out.set(part, position); position += part.length; }
+  return out;
+}
+
+function buildBackupPdf(data, now) {
+  const pages = layoutReport(data, now);
+  const { canvas, ctx } = newCanvas();
+  const images = pages.map((ops, i) => {
+    ctx.fillStyle = PDF_BG;
+    ctx.fillRect(0, 0, PAGE_W, PAGE_H);
+    ops.forEach(op => op(ctx));
+    ctx.font = fontOf(21);
+    ctx.fillStyle = PDF_MUTED;
+    ctx.textAlign = 'right';
+    ctx.fillText('לשחזור: באפליקציה לוחצים "שחזור מגיבוי" ובוחרים את הקובץ הזה.', PAGE_W - MARGIN, PAGE_H - 60);
+    ctx.textAlign = 'left';
+    ctx.fillText('עמוד ' + (i + 1) + ' מתוך ' + pages.length, MARGIN, PAGE_H - 60);
+    return bytesFromBase64(canvas.toDataURL('image/jpeg', 0.93).split(',')[1]);
+  });
+  const payload = base64FromBytes(new TextEncoder().encode(JSON.stringify({ app: APP_ID, exportedAt: now, data })));
+  return writePdf(images, 'HOVOT-BACKUP:' + payload + ':END-BACKUP');
+}
+
+function readBackup(bytes) {
+  const found = new TextDecoder('latin1').decode(bytes).match(/HOVOT-BACKUP:([A-Za-z0-9+/]+={0,2}):END-BACKUP/);
+  if (!found) throw new Error('no backup inside');
+  const parsed = JSON.parse(new TextDecoder().decode(bytesFromBase64(found[1])));
+  if (parsed.app !== APP_ID) throw new Error('other app');
+  return { exportedAt: parsed.exportedAt, data: normalize(parsed.data) };
+}
+
+function downloadFile(file) {
+  const url = URL.createObjectURL(file);
+  const link = h('a', { href: url, download: file.name });
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+
+function doBackup() {
+  const now = Date.now();
+  let file;
+  try {
+    const date = new Date(now);
+    const two = n => String(n).padStart(2, '0');
+    const stamp = date.getFullYear() + '-' + two(date.getMonth() + 1) + '-' + two(date.getDate()) + ' ' + two(date.getHours()) + '-' + two(date.getMinutes());
+    file = new File([buildBackupPdf({ ...state, lastBackupAt: now }, now)], 'גיבוי חובות ' + stamp + '.pdf', { type: 'application/pdf' });
+  } catch (error) {
+    console.error(error);
+    messageSheet('הגיבוי נכשל', 'לא הצלחתי ליצור את ה-PDF. סגור את האפליקציה, פתח שוב ונסה.');
+    return;
+  }
+
+  const canShare = Boolean(navigator.canShare?.({ files: [file] }));
+  const viaShare = isIOS() && canShare; // באייפון שומרים דרך חלון השיתוף
+  const markDone = () => commit(s => { s.lastBackupAt = now; });
+  const share = async () => {
+    try {
+      await navigator.share({ files: [file] });
+      markDone();
+    } catch (error) {
+      if (error.name !== 'AbortError') { downloadFile(file); markDone(); }
+    }
+  };
+  if (!viaShare) { downloadFile(file); markDone(); }
+
+  openSheet(viaShare ? 'הגיבוי מוכן' : 'ה-PDF ירד לטלפון', close => [
+    h('p', null, viaShare
+      ? 'לחץ "שמור PDF" ובחר "שמור בקבצים".'
+      : 'הוא בתיקיית ההורדות. כדאי לשמור עותק גם מחוץ לטלפון, למשל בדרייב או במייל.'),
+    h('p', { class: 'sub' }, 'הקובץ מכיל את כל האנשים והסכומים.'),
+    actions(
+      viaShare
+        ? h('button', { class: 'btn', type: 'button', onclick: () => { share(); close(); } }, 'שמור PDF')
+        : canShare && h('button', { class: 'btn', type: 'button', onclick: () => { share(); close(); } }, 'שלח עותק'),
+      cancelButton(close, 'סגור'))
+  ]);
+}
+
+const restoreInput = document.getElementById('restore-input');
+
+restoreInput.addEventListener('change', async () => {
+  const file = restoreInput.files[0];
+  restoreInput.value = '';
+  if (!file) return;
+  let backup;
+  try {
+    backup = readBackup(new Uint8Array(await file.arrayBuffer()));
+  } catch {
+    messageSheet('לא הצלחתי לשחזר', 'בקובץ הזה אין גיבוי של האפליקציה. בחר PDF שירד מהכפתור "גיבוי והורדת PDF".');
+    return;
+  }
+  const { data, exportedAt } = backup;
+  openSheet('לשחזר מהגיבוי?', close => {
+    const error = errorLine();
+    return [
+      h('p', null, 'בגיבוי מ-' + fmtDateTime(exportedAt) + ': ' + peopleCount(data.people.length) + ', חייבים לך ' + money(totalOwed(data)) + '.'),
+      state.people.length > 0 && h('p', null, 'מה שרשום עכשיו (' + peopleCount(state.people.length) + ', ' + money(totalOwed(state)) + ') יוחלף.'),
+      error,
+      actions(
+        h('button', { class: 'btn', type: 'button', onclick: () => {
+          const ok = commit(s => Object.assign(s, data, { lastBackupAt: exportedAt }));
+          if (!ok) { error.textContent = SAVE_FAILED; return; }
+          loadProblem = null;
+          render();
+          close();
+          toast('הנתונים שוחזרו');
+        } }, 'שחזר'),
+        cancelButton(close))
+    ];
+  });
+});
+
+/* ---------- הפעלה ---------- */
+
+render();
+
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
