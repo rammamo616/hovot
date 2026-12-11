@@ -1,6 +1,6 @@
 // שומר את קבצי האפליקציה בטלפון כדי שתיפתח בלי אינטרנט.
 // הנתונים עצמם לא עוברים כאן, הם נשמרים ב-localStorage.
-const CACHE = 'mi-chayav-li-v2';
+const CACHE = 'mi-chayav-li-v3';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', event => {

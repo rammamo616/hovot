@@ -30,6 +30,7 @@
   }
 
   * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
   html, body { margin: 0; background: var(--bg); color: var(--text); }
   body {
     font: 400 1rem/1.45 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Hebrew", "Open Sans", Arial, sans-serif;
@@ -46,6 +47,7 @@
     margin: 0 auto;
     padding: calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 108px);
   }
+  #app[data-dock="tabs"] { padding-bottom: calc(env(safe-area-inset-bottom) + 160px); }
 
   .top { display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
   .top.home { padding-bottom: 8px; background: var(--gold-grad) bottom / 100% 1px no-repeat; }
@@ -53,6 +55,7 @@
   h2 { margin: 0 0 10px; font-size: 1.1rem; font-weight: 800; }
 
   .total { margin: 16px 0 24px; padding: 18px 16px 14px; background: var(--card); border: 1px solid var(--line); border-radius: 18px; }
+  .total.net { margin-bottom: 12px; }
   .total h1 { margin-bottom: 10px; font-size: 1.75rem; }
   .total p { margin: 0; }
   .label { color: var(--muted); }
@@ -88,6 +91,20 @@
   }
   .total .stamp { margin: 6px 4px; padding: 2px 24px; font-size: 2.2rem; border: 6px double currentColor; }
 
+  /* שני הסכומים הקטנים מתחת לסכום הגדול */
+  .minis { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 0 24px; }
+  .mini { min-width: 0; padding: 12px 12px 10px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; }
+  .mini p { margin: 0; }
+  .mini .num { margin: 2px 0 4px; font-size: clamp(1.2rem, 6.2vw, 1.75rem); line-height: 1.2; font-weight: 800; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+  .mini .num.long { font-size: clamp(.9rem, 4vw, 1.2rem); }
+
+  .cats { margin: 0 0 24px; padding: 2px 14px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; }
+  .cats h2 { margin: 12px 0 2px; font-size: 1rem; }
+  .cat { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; padding: 10px 0; }
+  .cat + .cat, .cats h2 + .cat { border-top: 1px solid var(--line-soft); }
+  .cats h2 + .cat { border-top: 0; }
+  .cat b { font-variant-numeric: tabular-nums; }
+
   .hint { margin: 0 0 18px; padding: 12px; border: 1px dashed var(--gold); border-radius: 12px; font-size: .95rem; }
   .hint p { margin: 0 0 4px; }
   .warn { background: var(--card); border: 2px solid var(--gold-light); font-weight: 700; }
@@ -118,6 +135,7 @@
     transform: rotate(45deg);
   }
   .entry { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-block: 10px; padding-inline: 14px 6px; }
+  .entry.readonly { padding-inline: 14px; }
   .main { flex: 1 1 7rem; min-width: 0; display: flex; flex-direction: column; overflow-wrap: anywhere; }
   .name { font-size: 1.15rem; font-weight: 700; }
   .title { font-weight: 700; }
@@ -128,13 +146,32 @@
 
   .empty { padding: 28px 14px; text-align: center; color: var(--muted); background: var(--card); border: 1px solid var(--line); border-radius: 14px; }
 
-  .backup { margin-top: 32px; padding-top: 18px; background: var(--gold-grad) top / 100% 1px no-repeat; }
+  .search {
+    display: block;
+    width: 100%;
+    margin: 14px 0 10px;
+    padding: 12px 14px;
+    font-size: 1.1rem;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--bg);
+    caret-color: var(--gold-light);
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  .search::placeholder { color: rgba(245, 243, 239, .5); }
+  .search:focus { border-color: var(--gold-light); }
+
+  .backup { margin-top: 28px; padding-top: 18px; background: var(--gold-grad) top / 100% 1px no-repeat; }
   .backup p { margin: 0 0 6px; font-size: .92rem; }
   .backup-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
   .backup-actions .btn { flex: 1 1 9rem; }
+  .due { color: var(--gold-light); font-weight: 800; }
 
   .link { display: inline-block; padding: 8px 0; background: none; border: 0; color: var(--gold-light); text-decoration: underline; font-weight: 700; }
   .link-danger { display: block; margin: 28px auto 0; color: var(--muted); font-weight: 400; overflow-wrap: anywhere; }
+  .tools { display: flex; flex-wrap: wrap; gap: 0 20px; margin: 18px 0 0; }
+  .note { margin: 20px 0 0; color: var(--muted); font-size: .85rem; text-align: center; }
 
   .btn {
     min-height: 52px;
@@ -149,18 +186,63 @@
   .btn.outline, .btn.paid { background: transparent; color: var(--gold-light); }
   .btn.danger { background: var(--text); border-color: var(--text); color: var(--card); }
   .btn.ghost { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 4px; border: 0; background: none; color: var(--gold); }
+  .btn.wide { display: block; width: 100%; margin: 0 0 18px; }
   .btn:disabled { opacity: .4; cursor: default; }
 
-  .bar {
+  /* הסרגל התחתון: כפתורי פעולה, ומתחתם שתי הלשוניות */
+  .dock {
     position: fixed;
     inset-inline: 0;
     bottom: 0;
-    padding: 12px 16px calc(env(safe-area-inset-bottom) + 12px);
+    z-index: 5;
+    padding-bottom: env(safe-area-inset-bottom);
     background: var(--bg);
     border-top: 1px solid var(--line);
   }
-  .bar > div { display: flex; gap: 8px; max-width: 32rem; margin: 0 auto; }
-  .bar .btn { flex: 1; }
+  .dock-in { max-width: 34rem; margin: 0 auto; }
+  .dock-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(4.4rem, 1fr)); gap: 6px; padding: 10px 16px; }
+  .dock-row .btn { min-width: 0; min-height: 48px; padding: 4px 6px; font-size: 1rem; }
+  @media (max-width: 359px) {
+    .dock-row { grid-template-columns: repeat(auto-fit, minmax(3.6rem, 1fr)); gap: 5px; padding-inline: 10px; }
+    .dock-row .btn { padding-inline: 3px; font-size: .9rem; }
+  }
+  .tabs { display: flex; border-top: 1px solid var(--line-soft); }
+  .tab {
+    position: relative;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    min-height: 56px;
+    padding: 6px 4px;
+    border: 0;
+    background: none;
+    color: var(--muted);
+    font-size: .85rem;
+    font-weight: 700;
+  }
+  .tab[aria-current="page"] { color: var(--gold-light); }
+  .tab[aria-current="page"]::before {
+    content: "";
+    position: absolute;
+    inset-inline: 22%;
+    top: 0;
+    height: 3px;
+    border-radius: 0 0 3px 3px;
+    background: var(--gold-grad);
+  }
+  .dot {
+    position: absolute;
+    top: 8px;
+    left: calc(50% + 8px);
+    width: 11px;
+    height: 11px;
+    border: 2px solid var(--bg);
+    border-radius: 50%;
+    background: var(--gold-grad);
+  }
 
   dialog.sheet {
     width: min(34rem, calc(100% - 16px));
@@ -201,16 +283,43 @@
   .pair .field { flex: 1; min-width: 0; }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }
   .chip { min-height: 40px; padding: 0 14px; border: 1px solid var(--gold); border-radius: 999px; background: var(--bg); color: var(--gold-light); font-weight: 700; }
+  .chip[aria-pressed="true"] { background: var(--gold-grad); color: var(--bg); }
+  .chips.filter { margin-bottom: 16px; gap: 6px; }
+  .chips.filter .chip { padding: 0 11px; font-size: 0.94rem; white-space: nowrap; }
+  .seg { display: flex; margin: 0 0 14px; overflow: hidden; border: 1px solid var(--gold); border-radius: 12px; }
+  .seg-btn { flex: 1; min-height: 44px; padding: 0 8px; border: 0; background: var(--bg); color: var(--gold-light); font-weight: 800; }
+  .seg-btn + .seg-btn { border-inline-start: 1px solid var(--gold); }
+  .seg-btn[aria-pressed="true"] { background: var(--gold-grad); color: var(--bg); }
+  .sugg { display: flex; flex-direction: column; gap: 6px; margin: -4px 0 12px; }
+  .sugg:empty { display: none; }
+  .sugg button { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding: 6px 12px; text-align: start; border: 1px solid var(--line-soft); border-radius: 10px; background: var(--bg); }
+  .sugg .s-name { flex: 1; min-width: 0; font-weight: 700; overflow-wrap: anywhere; }
+  .sugg .s-kind { color: var(--muted); font-size: .85rem; }
+  .sugg .s-price { color: var(--gold-light); font-weight: 800; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .check { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; font-size: .98rem; }
+  .check input { flex: none; width: 24px; height: 24px; accent-color: var(--gold); }
   .sheet-body .preview { min-height: 1.5em; font-weight: 800; font-variant-numeric: tabular-nums; }
   .sheet-body .error { padding-inline-start: 10px; border-inline-start: 3px solid var(--gold-light); font-weight: 700; }
   .sheet-body .error:empty { display: none; }
+  .wa-preview { margin: 0 0 12px; padding: 10px 12px; max-height: 34vh; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; font-size: .92rem; background: var(--bg); border: 1px solid var(--line-soft); border-radius: 12px; }
   .actions { display: flex; flex-wrap: wrap; gap: 8px; }
   .actions .btn { flex: 1 1 8rem; }
+
+  h1.page-title { margin: 8px 0 4px; }
+
+  /* דף החשבון */
+  .statement-sum { margin: 14px 0 0; }
+  .stmt-section { margin-top: 22px; }
+  .sum { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; }
+  .sum + .sum { border-top: 1px solid var(--line-soft); }
+  .sum b { font-variant-numeric: tabular-nums; }
+  .statement-total { margin-top: 10px; padding-top: 10px; background: var(--gold-grad) top / 100% 1px no-repeat; }
 
   #toast {
     position: fixed;
     left: 50%;
-    bottom: calc(env(safe-area-inset-bottom) + 94px);
+    bottom: calc(env(safe-area-inset-bottom) + 150px);
+    z-index: 10;
     width: max-content;
     max-width: calc(100% - 32px);
     padding: 10px 16px;
@@ -237,23 +346,131 @@
 <main id="app"></main>
 <div id="toast" role="status" aria-live="polite"></div>
 <input type="file" id="restore-input" accept="application/pdf,.pdf" hidden>
+<input type="file" id="prices-input" accept="application/json,.json" hidden>
 <noscript>האפליקציה צריכה JavaScript כדי לעבוד.</noscript>
 
 <script>
 'use strict';
 
-const KEY = 'mi-chayav-li:v1';
+/* מחירון משלוחים מקורי: [יישוב, סוג, המחיר שלי ב-₪, טווח שוק מ-, עד] — 100 יישובים מסביב לבאר שבע, מחירים מעוגלים ל-5 הקרוב למעלה */
+const SEED_PRICES = [
+  ["עומר", "ישוב", 40, 50, 80],
+  ["תל שבע", "עיר", 55, 50, 80],
+  ["קיבוץ חצרים", "קיבוץ", 55, 50, 80],
+  ["רהט", "עיר", 60, 70, 120],
+  ["מיתר", "ישוב", 65, 70, 120],
+  ["להבים", "ישוב", 75, 70, 120],
+  ["כרמים", "מושב", 85, 70, 120],
+  ["לקיה", "עיר", 90, 70, 120],
+  ["ברוש", "מושב", 90, 100, 160],
+  ["כסיפה", "עיר", 90, 100, 160],
+  ["נבטים", "מושב", 95, 100, 160],
+  ["נווה מדבר", "ישוב", 95, 100, 160],
+  ["שגב שלום", "עיר", 100, 100, 160],
+  ["חורה", "עיר", 100, 100, 160],
+  ["קיבוץ להב", "קיבוץ", 95, 100, 160],
+  ["ערערה בנגב", "עיר", 105, 100, 160],
+  ["תפרח", "מושב", 105, 100, 160],
+  ["בית קמה", "קיבוץ", 105, 100, 160],
+  ["שומריה", "מושב", 110, 100, 160],
+  ["אום בטין", "ישוב", 115, 100, 160],
+  ["ביר הדאג'", "ישוב", 120, 100, 160],
+  ["קיבוץ שובל", "קיבוץ", 115, 100, 160],
+  ["דביר", "מושב", 115, 100, 160],
+  ["קמאנה", "ישוב", 125, 100, 160],
+  ["אבו קריינאת", "ישוב", 125, 100, 160],
+  ["קיבוץ משמר הנגב", "קיבוץ", 125, 100, 160],
+  ["אופקים", "עיר", 130, 100, 160],
+  ["גילת", "מושב", 130, 100, 160],
+  ["קוממיות", "מושב", 130, 100, 160],
+  ["פטיש", "מושב", 135, 100, 160],
+  ["תלמה", "מושב", 130, 100, 160],
+  ["יכיני", "מושב", 135, 100, 160],
+  ["קיבוץ גת", "קיבוץ", 135, 100, 160],
+  ["שדה ניצן", "מושב", 140, 100, 160],
+  ["שדה משה", "מושב", 140, 100, 160],
+  ["כפר מימון", "מושב", 150, 160, 220],
+  ["נתיבות", "עיר", 150, 160, 220],
+  ["תלמי ביל\"ו", "מושב", 150, 160, 220],
+  ["שדרות", "עיר", 160, 160, 220],
+  ["דימונה", "עיר", 155, 160, 220],
+  ["קיבוץ רביבים", "קיבוץ", 165, 160, 220],
+  ["קיבוץ תקומה", "קיבוץ", 165, 160, 220],
+  ["אורים", "מושב", 155, 160, 220],
+  ["באר מילכה", "מושב", 165, 160, 220],
+  ["ניר משה", "מושב", 155, 160, 220],
+  ["מבטחים", "מושב", 160, 160, 220],
+  ["קיבוץ עין הבשור", "קיבוץ", 170, 160, 220],
+  ["שובה", "מושב", 175, 160, 220],
+  ["בטחה", "מושב", 165, 160, 220],
+  ["מסלול", "מושב", 165, 160, 220],
+  ["שוקדה", "מושב", 170, 160, 220],
+  ["גבעות בר", "מושב", 170, 160, 220],
+  ["תלמי שלמה", "מושב", 170, 160, 220],
+  ["קיבוץ אלומים", "קיבוץ", 180, 160, 220],
+  ["קיבוץ צאלים", "קיבוץ", 185, 160, 220],
+  ["קיבוץ גרופית", "קיבוץ", 185, 160, 220],
+  ["קיבוץ מגן", "קיבוץ", 185, 160, 220],
+  ["קיבוץ אור הנר", "קיבוץ", 185, 160, 220],
+  ["קיבוץ סעד", "קיבוץ", 195, 160, 220],
+  ["קיבוץ ניר עם", "קיבוץ", 195, 160, 220],
+  ["קיבוץ נחל אשכול", "קיבוץ", 195, 160, 220],
+  ["קיבוץ שדה בוקר", "קיבוץ", 205, 200, 280],
+  ["ערד", "עיר", 205, 200, 280],
+  ["קיבוץ תלמי יוסף", "קיבוץ", 205, 200, 280],
+  ["קיבוץ רעים", "קיבוץ", 205, 200, 280],
+  ["חלוצה", "ישוב", 205, 200, 280],
+  ["קיבוץ גבולות", "קיבוץ", 205, 200, 280],
+  ["קיבוץ כפר עזה", "קיבוץ", 210, 200, 280],
+  ["דקל", "מושב", 210, 200, 280],
+  ["ירוחם", "עיר", 225, 200, 280],
+  ["קיבוץ בארי", "קיבוץ", 225, 200, 280],
+  ["קיבוץ נחל עוז", "קיבוץ", 225, 200, 280],
+  ["אשלים", "ישוב", 225, 200, 280],
+  ["קיבוץ כיסופים", "קיבוץ", 225, 200, 280],
+  ["קיבוץ ארז", "קיבוץ", 225, 200, 280],
+  ["קיבוץ ניר עוז", "קיבוץ", 230, 200, 280],
+  ["קיבוץ נירים", "קיבוץ", 235, 200, 280],
+  ["נתיב העשרה", "מושב", 230, 200, 280],
+  ["משאבי שדה", "מושב", 220, 200, 280],
+  ["קיבוץ עין השלושה", "קיבוץ", 240, 200, 280],
+  ["קיבוץ זיקים", "קיבוץ", 240, 200, 280],
+  ["קיבוץ ניר יצחק", "קיבוץ", 250, 200, 280],
+  ["קיבוץ כרם שלום", "קיבוץ", 260, 250, 320],
+  ["קיבוץ תושיה", "קיבוץ", 185, 160, 220],
+  ["גורל", "מושב", 150, 160, 220],
+  ["ניר עקיבא", "מושב", 160, 160, 220],
+  ["קיבוץ יד מרדכי", "קיבוץ", 265, 250, 320],
+  ["מצפה רמון", "עיר", 295, 250, 320],
+  ["ניצנה", "ישוב", 300, 250, 320],
+  ["ספיר", "ישוב", 320, 300, 400],
+  ["נאות הכיכר", "ישוב", 330, 300, 400],
+  ["חצבה", "ישוב", 345, 300, 400],
+  ["עין תמר", "ישוב", 345, 300, 400],
+  ["עין יהב", "מושב", 390, 350, 500],
+  ["צופר", "מושב", 400, 350, 500],
+  ["שחרות", "ישוב", 440, 350, 500],
+  ["פארן", "קיבוץ", 460, 480, 650],
+  ["סמר", "קיבוץ", 540, 480, 650],
+  ["לוטן", "קיבוץ", 580, 480, 650],
+  ["יטבתה", "קיבוץ", 570, 480, 650],
+];
+
+const KEY = 'mi-chayav-li:v1'; // המפתח נשאר זהה לגרסה הקודמת, כדי שהנתונים שכבר נרשמו ימשיכו להיטען
 const HINT_KEY = 'mi-chayav-li:hint-closed';
 const APP_ID = 'mi-chayav-li';
 const MAX_AGOROT = 10000000000; // 100 מיליון ₪
+const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 const SAVE_FAILED = 'השמירה נכשלה והפעולה לא נרשמה. בדוק שיש מקום פנוי בטלפון.';
 
 /* ---------- כסף, שעות, תאריכים ----------
    כל סכום נשמר באגורות (מספר שלם), כדי שלא יהיו טעויות עיגול. */
 
 const num = abs => (abs / 100).toLocaleString('en-US', { minimumFractionDigits: abs % 100 ? 2 : 0, maximumFractionDigits: 2 });
-const ltr = s => '\u2066' + s + '\u2069';
-const money = (agorot, plus = false) => ltr((agorot < 0 ? '−' : plus ? '+' : '') + num(Math.abs(agorot))) + '\u00A0₪';
+const ltr = s => '⁦' + s + '⁩';
+const isolate = s => '⁨' + s + '⁩';
+const money = (agorot, plus = false) => ltr((agorot < 0 ? '−' : plus ? '+' : '') + num(Math.abs(agorot))) + ' ₪';
+const plainMoney = agorot => num(Math.abs(agorot)) + ' ₪'; // להודעות טקסט, בלי סימני כיוון
 const hm = minutes => Math.floor(minutes / 60) + ':' + String(minutes % 60).padStart(2, '0');
 const hoursCost = (minutes, rate) => Math.round(minutes * rate / 60);
 const plain = agorot => String(agorot / 100);
@@ -272,40 +489,79 @@ function parseCount(value) {
   return /^\d{1,5}$/.test(s) ? Number(s) : null;
 }
 
+// מפתח לחיפוש: בלי ניקוד, בלי הבדל בין אותיות גדולות וקטנות, ובלי רווחים כפולים
+const searchKey = s => String(s ?? '').normalize('NFC').replace(/[֑-ׇ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+
 const dateFmt = new Intl.DateTimeFormat('he-IL', { day: 'numeric', month: 'numeric', year: 'numeric' });
 const timeFmt = new Intl.DateTimeFormat('he-IL', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
 const fmtDate = ts => dateFmt.format(ts);
 const fmtDateTime = ts => dateFmt.format(ts) + ' ' + timeFmt.format(ts);
 const peopleCount = n => n === 1 ? 'אדם אחד' : n + ' אנשים';
+const two = n => String(n).padStart(2, '0');
+const dateStamp = ts => { const d = new Date(ts); return d.getFullYear() + '-' + two(d.getMonth() + 1) + '-' + two(d.getDate()); };
+const fileSafe = s => String(s).replace(/[^\p{L}\p{N} ._-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 60);
 
-/* ---------- נתונים ---------- */
+/* ---------- נתונים ----------
+   אדם אחד = חשבון אחד עם סימן. יתרה חיובית: חייבים לי. יתרה שלילית: אני חייב.
+   סוגי שורות: amount, hours, delivery (חייבים לי) | payment (שילמו לי, מקטין) | owe (אני חייב, מקטין) | repay (אני שילמתי, מגדיל). */
+
+const ENTRY_TYPES = ['amount', 'hours', 'delivery', 'payment', 'owe', 'repay'];
+const KIND_ORDER = ['עיר', 'ישוב', 'מושב', 'קיבוץ'];
 
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
-const emptyState = () => ({ version: 1, people: [], lastRate: null, lastBackupAt: null });
+const defaultPrices = () => SEED_PRICES.map(([name, kind, price, low, high], i) => ({ id: 's' + (i + 1), name, kind, agorot: price * 100, low, high }));
+const emptyState = () => ({ version: 2, people: [], lastRate: null, lastBackupAt: null, waPhone: null, prices: defaultPrices() });
 const isMoney = n => Number.isInteger(n) && n >= 0 && n <= MAX_AGOROT;
 const text = (v, max) => String(v ?? '').slice(0, max);
+
+function normalizeEntry(e) {
+  if (!e || !ENTRY_TYPES.includes(e.type) || !isMoney(e.agorot)) throw new Error('bad entry');
+  const entry = { id: text(e.id, 40) || uid(), type: e.type, agorot: e.agorot, at: Number(e.at) || Date.now(), note: text(e.note, 120) };
+  if (e.type === 'hours') {
+    if (!Number.isInteger(e.minutes) || !isMoney(e.rate)) throw new Error('bad entry');
+    entry.minutes = e.minutes;
+    entry.rate = e.rate;
+  }
+  if (e.type === 'delivery') {
+    const place = text(e.place, 60).trim();
+    if (!place || !isMoney(e.unit) || !Number.isInteger(e.qty) || e.qty < 1 || e.qty > 999) throw new Error('bad entry');
+    entry.place = place;
+    entry.unit = e.unit;
+    entry.qty = e.qty;
+  }
+  return entry;
+}
+
+// null = בקובץ אין מחירון (גיבוי ישן), ואז נשאר המחירון הקיים
+function normalizePrices(list) {
+  if (!Array.isArray(list)) return null;
+  const seen = new Set();
+  const out = [];
+  for (const p of list) {
+    const name = text(p?.name, 60).trim().replace(/\s+/g, ' ');
+    const key = searchKey(name);
+    if (!name || seen.has(key) || !isMoney(p.agorot) || p.agorot <= 0) continue;
+    seen.add(key);
+    const range = Number.isInteger(p.low) && Number.isInteger(p.high) && p.low > 0 && p.low <= p.high && p.high <= 1000000;
+    out.push({ id: text(p.id, 40) || uid(), name, kind: text(p.kind, 20).trim(), agorot: p.agorot, low: range ? p.low : null, high: range ? p.high : null });
+  }
+  return out;
+}
 
 function normalize(data) {
   if (!data || !Array.isArray(data.people)) throw new Error('bad data');
   return {
-    version: 1,
+    version: 2,
     lastRate: isMoney(data.lastRate) ? data.lastRate : null,
     lastBackupAt: Number.isFinite(data.lastBackupAt) ? data.lastBackupAt : null,
+    waPhone: /^\d{9,15}$/.test(String(data.waPhone ?? '')) ? String(data.waPhone) : null,
+    prices: normalizePrices(data.prices),
     people: data.people.map(p => ({
       id: text(p.id, 40) || uid(),
       name: text(p.name, 60),
       createdAt: Number(p.createdAt) || Date.now(),
       lastRate: isMoney(p.lastRate) ? p.lastRate : null,
-      entries: (Array.isArray(p.entries) ? p.entries : []).map(e => {
-        if (!['amount', 'hours', 'payment'].includes(e.type) || !isMoney(e.agorot)) throw new Error('bad entry');
-        const entry = { id: text(e.id, 40) || uid(), type: e.type, agorot: e.agorot, at: Number(e.at) || Date.now(), note: text(e.note, 120) };
-        if (e.type === 'hours') {
-          if (!Number.isInteger(e.minutes) || !isMoney(e.rate)) throw new Error('bad entry');
-          entry.minutes = e.minutes;
-          entry.rate = e.rate;
-        }
-        return entry;
-      })
+      entries: (Array.isArray(p.entries) ? p.entries : []).map(normalizeEntry)
     }))
   };
 }
@@ -317,8 +573,11 @@ function loadState() {
   try { raw = localStorage.getItem(KEY); }
   catch { loadProblem = 'הדפדפן חוסם שמירה בטלפון (אולי גלישה פרטית). אל תרשום כאן עד שזה מסתדר.'; return emptyState(); }
   if (raw === null) return emptyState();
-  try { return normalize(JSON.parse(raw)); }
-  catch {
+  try {
+    const loaded = normalize(JSON.parse(raw));
+    if (!loaded.prices) loaded.prices = defaultPrices(); // נתונים מהגרסה הקודמת: מוסיפים את המחירון המקורי
+    return loaded;
+  } catch {
     try { localStorage.setItem(KEY + ':damaged', raw); } catch {}
     loadProblem = 'לא הצלחתי לקרוא את הנתונים השמורים. שחזר מגיבוי.';
     return emptyState();
@@ -339,24 +598,82 @@ function commit(mutate) {
 }
 
 const findPerson = (id, from = state) => from.people.find(p => p.id === id);
-const signed = e => e.type === 'payment' ? -e.agorot : e.agorot;
+const findPrice = (name, list = state.prices) => { const key = searchKey(name); return key ? list.find(p => searchKey(p.name) === key) : undefined; };
+const sortedPrices = list => [...list].sort((a, b) => a.name.localeCompare(b.name, 'he'));
+
+const signed = e => (e.type === 'payment' || e.type === 'owe') ? -e.agorot : e.agorot;
 const balanceOf = p => p.entries.reduce((sum, e) => sum + signed(e), 0);
-const totalOwed = data => data.people.reduce((sum, p) => sum + Math.max(0, balanceOf(p)), 0);
-const totalCredit = data => data.people.reduce((sum, p) => sum + Math.max(0, -balanceOf(p)), 0);
+const totalOwed = data => data.people.reduce((sum, p) => sum + Math.max(0, balanceOf(p)), 0); // חייבים לי
+const totalOwe = data => data.people.reduce((sum, p) => sum + Math.max(0, -balanceOf(p)), 0); // אני חייב
+const netOf = data => totalOwed(data) - totalOwe(data);
 const byBalance = data => [...data.people].sort((a, b) => balanceOf(b) - balanceOf(a) || a.name.localeCompare(b.name, 'he'));
 
-function describe(e) {
-  if (e.type === 'hours') return ltr(hm(e.minutes)) + ' שעות × ' + money(e.rate);
-  return e.type === 'payment' ? 'תשלום' : 'סכום';
+// משפטים קצרים שלא תלויים במגדר: "חייבים לך 130 ₪" / "אתה חייב 30 ₪"
+const balanceSentence = b => b > 0 ? 'חייבים לך ' + money(b) : b < 0 ? 'אתה חייב ' + money(-b) : 'אין חוב';
+const netSentence = data => { const net = netOf(data); return net > 0 ? 'חייבים לך ' + money(net) : net < 0 ? 'אתה חייב ' + money(-net) : 'אין חוב נטו'; };
+
+function describe(e, forStatement = false) {
+  switch (e.type) {
+    case 'hours': return ltr(hm(e.minutes)) + ' שעות × ' + money(e.rate);
+    case 'delivery': return 'משלוח ל' + isolate(e.place);
+    case 'payment': return forStatement ? 'תשלום שהתקבל' : 'תשלום שקיבלתי';
+    case 'owe': return forStatement ? 'חוב שלי אליך' : 'אני חייב';
+    case 'repay': return forStatement ? 'תשלום ממני' : 'תשלום ששילמתי';
+    default: return 'סכום';
+  }
 }
 
-function addEntry(personId, fields) {
+const detail = e => e.type === 'delivery' && e.qty > 1 ? ltr(String(e.qty)) + ' משלוחים × ' + money(e.unit) : '';
+const fullDescription = (e, forStatement = false) => describe(e, forStatement) + (detail(e) ? ', ' + detail(e) : '') + (e.note ? ', ' + isolate(e.note) : '');
+
+function addEntry(personId, fields, extra) {
   return commit(s => {
     const p = findPerson(personId, s);
     p.entries.push({ id: uid(), at: Date.now(), ...fields });
     if (fields.type === 'hours') p.lastRate = s.lastRate = fields.rate;
+    if (extra) extra(s);
   });
 }
+
+const backupDue = (now = Date.now()) => state.people.length > 0 && (!state.lastBackupAt || now - state.lastBackupAt >= WEEK_MS);
+
+// כמה נרשם עד היום לפי סוג (בלי קשר למה ששולם)
+function categoryTotals(data) {
+  const t = { delivery: { n: 0, agorot: 0 }, hours: { minutes: 0, agorot: 0 }, other: { agorot: 0 }, received: { agorot: 0 } };
+  for (const p of data.people) {
+    for (const e of p.entries) {
+      if (e.type === 'delivery') { t.delivery.n += e.qty; t.delivery.agorot += e.agorot; }
+      else if (e.type === 'hours') { t.hours.minutes += e.minutes; t.hours.agorot += e.agorot; }
+      else if (e.type === 'amount') t.other.agorot += e.agorot;
+      else if (e.type === 'payment') t.received.agorot += e.agorot;
+    }
+  }
+  return t;
+}
+
+// דף חשבון של אדם אחד: שורות מסודרות לפי סוג, והיתרה הסופית
+function statementData(p) {
+  const asc = [...p.entries].sort((a, b) => a.at - b.at);
+  const defs = [
+    ['delivery', 'משלוחים', e => e.type === 'delivery'],
+    ['hours', 'שעות עבודה', e => e.type === 'hours'],
+    ['other', 'סכומים נוספים', e => e.type === 'amount' || e.type === 'owe' || e.type === 'repay'],
+    ['payments', 'תשלומים', e => e.type === 'payment']
+  ];
+  const groups = defs.map(([id, title, test]) => {
+    const entries = asc.filter(test);
+    return {
+      id, title, entries,
+      total: entries.reduce((sum, e) => sum + signed(e), 0),
+      count: entries.reduce((sum, e) => sum + (e.type === 'delivery' ? e.qty : 1), 0),
+      minutes: entries.reduce((sum, e) => sum + (e.type === 'hours' ? e.minutes : 0), 0)
+    };
+  }).filter(g => g.entries.length);
+  return { groups, balance: balanceOf(p) };
+}
+
+const groupMeta = g => g.id === 'delivery' ? ltr(String(g.count)) : g.id === 'hours' ? ltr(hm(g.minutes)) + ' שעות' : '';
+const groupTitle = g => g.title + (groupMeta(g) ? ' (' + groupMeta(g) + ')' : '');
 
 /* ---------- בניית המסך ---------- */
 
@@ -375,31 +692,79 @@ function h(tag, props, ...kids) {
 }
 
 const app = document.getElementById('app');
-const bar = (...buttons) => h('nav', { class: 'bar' }, h('div', null, buttons));
+const SVG_NS = 'http://www.w3.org/2000/svg';
+const ICONS = {
+  back: ['M9 5l7 7-7 7'],
+  total: ['M5 20v-8', 'M12 20V5', 'M19 20v-5', 'M3 20.5h18'],
+  people: ['M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z', 'M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5']
+};
 
-let currentId = history.state?.person ?? null;
-
-function render() {
-  const person = currentId && findPerson(currentId);
-  if (!person) currentId = null;
-  app.replaceChildren(...(person ? personScreen(person) : homeScreen()).flat().filter(Boolean));
+function icon(paths, size = 22) {
+  const svg = document.createElementNS(SVG_NS, 'svg');
+  const attrs = { viewBox: '0 0 24 24', width: size, height: size, fill: 'none', stroke: 'currentColor', 'stroke-width': 2.2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' };
+  for (const [k, v] of Object.entries(attrs)) svg.setAttribute(k, v);
+  for (const d of paths) {
+    const path = document.createElementNS(SVG_NS, 'path');
+    path.setAttribute('d', d);
+    svg.append(path);
+  }
+  return svg;
 }
 
-function openPerson(id) {
-  currentId = id;
-  history.pushState({ person: id }, '');
+/* ---------- ניווט ----------
+   history.state = { tab, person?, screen? }. screen: 'receipt' (דף חשבון) או 'prices' (מחירון). */
+
+const readRoute = st => ({
+  tab: st?.tab === 'people' ? 'people' : 'total',
+  person: typeof st?.person === 'string' ? st.person : null,
+  screen: st?.screen === 'receipt' || st?.screen === 'prices' ? st.screen : null
+});
+
+let route = readRoute(history.state);
+let peopleQuery = '';
+let peopleFilter = 'all';
+let historyFilter = 'all';
+let priceQuery = '';
+let priceKind = 'all';
+
+function render() {
+  const person = route.person ? findPerson(route.person) : null;
+  if (route.person && !person) route = { tab: route.tab, person: null, screen: route.screen === 'prices' ? 'prices' : null };
+  let screen;
+  if (route.screen === 'prices') screen = pricesScreen();
+  else if (person) screen = route.screen === 'receipt' ? receiptScreen(person) : personScreen(person);
+  else screen = route.tab === 'people' ? peopleScreen() : totalScreen();
+  app.dataset.dock = person || route.screen ? 'bar' : 'tabs';
+  app.replaceChildren(...screen.flat(Infinity).filter(Boolean));
+}
+
+function navigate(next) {
+  history.pushState(next, '');
+  route = readRoute(next);
   render();
   window.scrollTo(0, 0);
 }
 
-function goHome() {
-  if (history.state?.person) history.back();
-  else { currentId = null; render(); }
+function switchTab(tab) {
+  if (route.tab === tab && !route.person && !route.screen) return;
+  history.replaceState({ tab }, '');
+  route = readRoute({ tab });
+  render();
+  window.scrollTo(0, 0);
+}
+
+const openPerson = id => { historyFilter = 'all'; navigate({ tab: route.tab, person: id }); };
+const openReceipt = id => navigate({ tab: route.tab, person: id, screen: 'receipt' });
+const openPrices = () => navigate({ tab: route.tab, screen: 'prices' });
+
+function goBack() {
+  if (history.state?.person || history.state?.screen) history.back();
+  else { route = readRoute({ tab: route.tab }); render(); }
 }
 
 window.addEventListener('popstate', ev => {
   closeSheets();
-  currentId = ev.state?.person ?? null;
+  route = readRoute(ev.state);
   render();
   window.scrollTo(0, 0);
 });
@@ -408,7 +773,7 @@ window.addEventListener('storage', ev => {
   if (ev.key === KEY) { state = loadState(); render(); }
 });
 
-/* ---------- מסך ראשי ---------- */
+/* ---------- רכיבים משותפים ---------- */
 
 const isIOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const isInstalled = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
@@ -427,10 +792,96 @@ function installHint() {
   return box;
 }
 
+function figure(agorot, id, extra = '') {
+  const value = money(agorot);
+  return h('p', { class: 'figure ' + (value.length > 14 ? 'long ' : '') + extra, id }, value);
+}
+
+function tabsNav() {
+  const tab = (id, label, glyph, dotted) => h('button', {
+    class: 'tab',
+    type: 'button',
+    'aria-current': route.tab === id ? 'page' : null,
+    onclick: () => switchTab(id)
+  }, icon(glyph), h('span', null, label), dotted ? h('i', { class: 'dot', role: 'img', 'aria-label': 'הגיע הזמן לגיבוי' }) : null);
+  return h('nav', { class: 'tabs', 'aria-label': 'לשוניות' },
+    tab('total', 'סכום כללי', ICONS.total, backupDue()),
+    tab('people', 'אנשים', ICONS.people, false));
+}
+
+const dock = (buttons, withTabs = false) => h('footer', { class: 'dock' },
+  h('div', { class: 'dock-in' },
+    buttons ? h('div', { class: 'dock-row' }, buttons) : null,
+    withTabs ? tabsNav() : null));
+
+const newPersonButton = () => h('button', { class: 'btn', type: 'button', onclick: newPersonSheet }, '+ אדם חדש');
+
+/* ---------- לשונית "סכום כללי" ---------- */
+
+function totalScreen() {
+  const owed = totalOwed(state);
+  const owe = totalOwe(state);
+  const net = owed - owe;
+  const debtors = state.people.filter(p => balanceOf(p) > 0).length;
+  const creditors = state.people.filter(p => balanceOf(p) < 0).length;
+  const netLabel = net < 0 ? 'סך הכול אתה חייב' : net === 0 && state.people.length ? 'אין חוב נטו' : 'סך הכול חייבים לך';
+  const cats = categoryTotals(state);
+  const catRows = [
+    cats.delivery.n > 0 ? ['משלוחים (' + ltr(String(cats.delivery.n)) + ')', cats.delivery.agorot] : null,
+    cats.hours.minutes > 0 ? ['שעות (' + ltr(hm(cats.hours.minutes)) + ')', cats.hours.agorot] : null,
+    cats.other.agorot > 0 ? ['סכומים נוספים', cats.other.agorot] : null,
+    cats.received.agorot > 0 ? ['תשלומים שקיבלתי', cats.received.agorot] : null
+  ].filter(Boolean);
+  const due = backupDue();
+
+  return [
+    h('header', { class: 'top home' }, h('h1', null, 'מי חייב לי')),
+    h('section', { class: 'total net' },
+      h('p', { class: 'label' }, netLabel),
+      figure(Math.abs(net), 'grand-total', net < 0 ? 'gold' : ''),
+      owed > 0 && owe > 0 ? h('p', { class: 'sub' }, 'אחרי קיזוז מה שאתה חייב') : null),
+    h('div', { class: 'minis' },
+      h('section', { class: 'mini' },
+        h('p', { class: 'label' }, 'חייבים לי'),
+        h('p', { class: 'num' + (num(owed).length > 9 ? ' long' : ''), id: 'owed-total' }, money(owed)),
+        h('p', { class: 'sub' }, debtors === 0 ? 'אף אחד' : debtors === 1 ? 'מאדם אחד' : 'מ-' + debtors + ' אנשים')),
+      h('section', { class: 'mini' },
+        h('p', { class: 'label' }, 'אני חייב'),
+        h('p', { class: 'num gold' + (num(owe).length > 9 ? ' long' : ''), id: 'owe-total' }, money(owe)),
+        h('p', { class: 'sub' }, creditors === 0 ? 'אף אחד' : creditors === 1 ? 'לאדם אחד' : 'ל-' + creditors + ' אנשים'))),
+    catRows.length
+      ? h('section', { class: 'cats' },
+        h('h2', null, 'מה נרשם עד היום, לפי סוג'),
+        catRows.map(([label, agorot]) => h('div', { class: 'cat' }, h('span', null, label), h('b', null, money(agorot)))))
+      : null,
+    loadProblem ? h('aside', { class: 'hint warn', role: 'alert' }, h('p', null, loadProblem)) : null,
+    installHint(),
+    h('ul', { class: 'people' },
+      h('li', null, h('button', { class: 'row', type: 'button', onclick: openPrices },
+        h('span', { class: 'main' },
+          h('span', { class: 'name' }, 'מחירון משלוחים'),
+          h('span', { class: 'sub' }, state.prices.length + ' יישובים. המחיר מתמלא לבד במשלוח חדש.'))))),
+    h('section', { class: 'backup' },
+      h('h2', null, 'גיבוי'),
+      h('p', null, 'הנתונים נשמרים רק בטלפון הזה. אם הם נמחקים, רק גיבוי יחזיר אותם.'),
+      state.lastBackupAt
+        ? h('p', { class: 'sub' }, 'גיבוי אחרון: ' + fmtDateTime(state.lastBackupAt))
+        : h('p', { class: state.people.length ? 'due' : 'sub' }, state.people.length ? 'עוד לא עשית גיבוי. כדאי לעשות עכשיו.' : 'עוד לא עשית גיבוי'),
+      state.lastBackupAt && due ? h('p', { class: 'due' }, 'עברו יותר מ-7 ימים. כדאי לעשות גיבוי עכשיו.') : null,
+      h('div', { class: 'backup-actions' },
+        h('button', { class: 'btn outline', type: 'button', onclick: doBackup, disabled: !state.people.length }, 'גיבוי והורדת PDF'),
+        h('button', { class: 'btn outline', type: 'button', onclick: () => restoreInput.click() }, 'שחזור מגיבוי'),
+        h('button', { class: 'btn outline', type: 'button', onclick: whatsappSheet, disabled: !state.people.length }, 'שליחה לוואטסאפ'))),
+    dock(newPersonButton(), true)
+  ];
+}
+
+/* ---------- לשונית "אנשים" ---------- */
+
 function balanceTag(p) {
   const balance = balanceOf(p);
   if (balance > 0) return h('span', { class: 'amt' }, money(balance));
-  if (balance < 0) return h('span', { class: 'amt gold' }, 'מראש ' + money(-balance));
+  if (balance < 0) return h('span', { class: 'amt gold' }, 'אתה חייב ' + money(-balance));
   if (p.entries.length) return h('span', { class: 'stamp' }, 'שולם');
   return h('span', { class: 'amt sub' }, money(0));
 }
@@ -445,82 +896,176 @@ function personRow(p) {
       balanceTag(p)));
 }
 
-function homeScreen() {
-  const debtors = state.people.filter(p => balanceOf(p) > 0).length;
-  const credit = totalCredit(state);
+function peopleList() {
+  if (!state.people.length) return [h('p', { class: 'empty' }, 'הפנקס ריק. לחץ "+ אדם חדש" ותרשום את הראשון.')];
+  const q = searchKey(peopleQuery);
+  let list = byBalance(state);
+  if (peopleFilter === 'owed') list = list.filter(p => balanceOf(p) > 0);
+  if (peopleFilter === 'owe') list = list.filter(p => balanceOf(p) < 0);
+  if (q) list = list.filter(p => searchKey(p.name).includes(q));
+  if (!list.length) {
+    return [h('p', { class: 'empty' }, q ? 'לא נמצא אדם בשם הזה.' : peopleFilter === 'owed' ? 'אף אחד לא חייב לך כרגע.' : 'אתה לא חייב לאף אחד כרגע.')];
+  }
+  return [h('ul', { class: 'people' }, list.map(personRow))];
+}
+
+function peopleScreen() {
+  const box = h('div', { id: 'people-box' });
+  const draw = () => box.replaceChildren(...peopleList());
+  const search = h('input', {
+    class: 'search', type: 'search', placeholder: 'חיפוש לפי שם', autocomplete: 'off', enterkeyhint: 'search',
+    'aria-label': 'חיפוש אדם לפי שם', value: peopleQuery,
+    oninput: () => { peopleQuery = search.value; draw(); }
+  });
+  draw();
   return [
-    h('header', { class: 'top home' }, h('h1', null, 'מי חייב לי')),
-    h('section', { class: 'total' },
-      h('p', { class: 'label' }, 'סך הכול חייבים לך'),
-      figure(totalOwed(state), 'grand-total'),
-      h('p', { class: 'sub' }, debtors === 0 ? 'אף אחד לא חייב לך כרגע' : debtors === 1 ? 'מאדם אחד' : 'מ-' + debtors + ' אנשים'),
-      credit > 0 && h('p', { class: 'sub gold' }, 'קיבלת מראש ' + money(credit))),
-    loadProblem && h('aside', { class: 'hint warn', role: 'alert' }, h('p', null, loadProblem)),
-    installHint(),
-    state.people.length
-      ? h('ul', { class: 'people' }, byBalance(state).map(personRow))
-      : h('p', { class: 'empty' }, 'הפנקס ריק. לחץ "+ אדם חדש" ותרשום את הראשון.'),
-    h('section', { class: 'backup' },
-      h('h2', null, 'גיבוי'),
-      h('p', null, 'הנתונים נשמרים רק בטלפון הזה. אם הם נמחקים, רק גיבוי יחזיר אותם.'),
-      h('p', { class: 'sub' }, state.lastBackupAt ? 'גיבוי אחרון: ' + fmtDateTime(state.lastBackupAt) : 'עוד לא עשית גיבוי'),
-      h('div', { class: 'backup-actions' },
-        h('button', { class: 'btn outline', type: 'button', onclick: doBackup, disabled: !state.people.length }, 'גיבוי והורדת PDF'),
-        h('button', { class: 'btn outline', type: 'button', onclick: () => restoreInput.click() }, 'שחזור מגיבוי'))),
-    bar(h('button', { class: 'btn', type: 'button', onclick: newPersonSheet }, '+ אדם חדש'))
+    h('header', { class: 'top home' }, h('h1', null, 'אנשים')),
+    search,
+    h('div', { class: 'chips filter', role: 'group', 'aria-label': 'סינון' },
+      [['all', 'כולם'], ['owed', 'חייבים לי'], ['owe', 'אני חייב']].map(([id, label]) =>
+        h('button', { class: 'chip', type: 'button', 'aria-pressed': String(peopleFilter === id), onclick: () => { peopleFilter = id; render(); } }, label))),
+    box,
+    dock(newPersonButton(), true)
   ];
 }
 
 /* ---------- מסך של אדם ---------- */
 
-function backIcon() {
-  const ns = 'http://www.w3.org/2000/svg';
-  const svg = document.createElementNS(ns, 'svg');
-  for (const [k, v] of Object.entries({ viewBox: '0 0 24 24', width: 22, height: 22, fill: 'none', stroke: 'currentColor', 'stroke-width': 2.5, 'aria-hidden': 'true' })) svg.setAttribute(k, v);
-  const path = document.createElementNS(ns, 'path');
-  path.setAttribute('d', 'M9 5l7 7-7 7');
-  svg.append(path);
-  return svg;
-}
-
-function figure(agorot, id, extra = '') {
-  const value = money(agorot);
-  return h('p', { class: 'figure ' + (value.length > 14 ? 'long ' : '') + extra, id }, value);
-}
-
 function balanceBlock(p) {
   const balance = balanceOf(p);
   if (balance > 0) return [h('p', { class: 'label' }, 'נשאר לשלם לך'), figure(balance, 'balance')];
-  if (balance < 0) return [h('p', { class: 'label' }, 'שולם מראש'), figure(-balance, 'balance', 'gold')];
+  if (balance < 0) return [h('p', { class: 'label' }, 'אתה חייב'), figure(-balance, 'balance', 'gold')];
   if (p.entries.length) return h('p', { class: 'stamp', id: 'balance' }, 'שולם');
   return h('p', { class: 'label', id: 'balance' }, 'עוד אין חוב');
 }
 
-function entryRow(p, e) {
-  return h('li', { class: 'entry' },
+function entryRow(p, e, readonly = false) {
+  return h('li', { class: 'entry' + (readonly ? ' readonly' : '') },
     h('div', { class: 'main' },
-      h('span', { class: 'title' }, describe(e)),
+      h('span', { class: 'title' }, describe(e, readonly)),
+      detail(e) ? h('span', { class: 'sub' }, detail(e)) : null,
       h('span', { class: 'sub' }, fmtDateTime(e.at)),
-      e.note && h('span', { class: 'sub' }, h('bdi', null, e.note))),
-    h('span', { class: e.type === 'payment' ? 'amt gold' : 'amt' }, money(signed(e), true)),
-    h('button', { class: 'del', type: 'button', 'aria-label': 'מחיקת השורה', onclick: () => deleteEntrySheet(p.id, e.id) }, '×'));
+      e.note ? h('span', { class: 'sub' }, h('bdi', null, e.note)) : null),
+    h('span', { class: signed(e) < 0 ? 'amt gold' : 'amt' }, money(signed(e), true)),
+    readonly ? null : h('button', { class: 'del', type: 'button', 'aria-label': 'מחיקת השורה', onclick: () => deleteEntrySheet(p.id, e.id) }, '×'));
 }
 
+const HISTORY_GROUPS = [
+  ['delivery', 'משלוחים', e => e.type === 'delivery'],
+  ['hours', 'שעות', e => e.type === 'hours'],
+  ['money', 'תשלומים', e => e.type === 'payment' || e.type === 'repay']
+];
+
 function personScreen(p) {
-  const entries = [...p.entries].reverse().sort((a, b) => b.at - a.at);
+  const all = [...p.entries].reverse().sort((a, b) => b.at - a.at);
+  const groups = HISTORY_GROUPS.map(([id, label, test]) => ({ id, label, test, n: all.filter(test).length })).filter(g => g.n > 0);
+  if (historyFilter !== 'all' && !groups.some(g => g.id === historyFilter)) historyFilter = 'all';
+  const active = groups.find(g => g.id === historyFilter);
+  const shown = active ? all.filter(active.test) : all;
   return [
     h('header', { class: 'top' },
-      h('button', { class: 'btn ghost', type: 'button', onclick: goHome }, backIcon(), 'חזרה'),
+      h('button', { class: 'btn ghost', type: 'button', onclick: goBack }, icon(ICONS.back), 'חזרה'),
       h('button', { class: 'btn ghost', type: 'button', onclick: () => renameSheet(p.id) }, 'שינוי שם')),
     h('section', { class: 'total' }, h('h1', null, h('bdi', null, p.name)), balanceBlock(p)),
-    entries.length
-      ? h('section', null, h('h2', null, 'היסטוריה'), h('ul', { class: 'history' }, entries.map(e => entryRow(p, e))))
-      : h('p', { class: 'empty' }, 'מוסיפים סכום או שעות מהכפתורים למטה.'),
+    all.length ? h('button', { class: 'btn outline wide', type: 'button', onclick: () => openReceipt(p.id) }, 'קבלה — דף חשבון מפורט') : null,
+    groups.length
+      ? h('div', { class: 'chips filter', role: 'group', 'aria-label': 'סינון היסטוריה' },
+        h('button', { class: 'chip', type: 'button', 'aria-pressed': String(!active), onclick: () => { historyFilter = 'all'; render(); } }, 'הכול'),
+        groups.map(g => h('button', { class: 'chip', type: 'button', 'aria-pressed': String(historyFilter === g.id), onclick: () => { historyFilter = g.id; render(); } }, g.label + ' (' + ltr(String(g.n)) + ')')))
+      : null,
+    all.length
+      ? h('section', null, h('h2', null, 'היסטוריה'), h('ul', { class: 'history' }, shown.map(e => entryRow(p, e))))
+      : h('p', { class: 'empty' }, 'מוסיפים סכום, שעות או משלוח מהכפתורים למטה.'),
     h('button', { class: 'link link-danger', type: 'button', onclick: () => deletePersonSheet(p.id) }, 'מחיקת ', h('bdi', null, p.name), ' מהפנקס'),
-    bar(
+    dock([
       h('button', { class: 'btn', type: 'button', onclick: () => amountSheet(p.id) }, '+ סכום'),
       h('button', { class: 'btn', type: 'button', onclick: () => hoursSheet(p.id) }, '+ שעות'),
-      h('button', { class: 'btn paid', type: 'button', onclick: () => paymentSheet(p.id) }, 'שילם'))
+      h('button', { class: 'btn', type: 'button', onclick: () => deliverySheet(p.id) }, '+ משלוח'),
+      h('button', { class: 'btn paid', type: 'button', onclick: () => paymentSheet(p.id) }, 'תשלום')
+    ])
+  ];
+}
+
+/* ---------- דף חשבון (קבלה) ---------- */
+
+function receiptScreen(p) {
+  const s = statementData(p);
+  const b = s.balance;
+  const sharing = canShareFiles();
+  return [
+    h('header', { class: 'top' }, h('button', { class: 'btn ghost', type: 'button', onclick: goBack }, icon(ICONS.back), 'חזרה')),
+    h('section', { class: 'total' },
+      h('p', { class: 'label' }, 'דף חשבון'),
+      h('h1', null, h('bdi', null, p.name)),
+      h('p', { class: 'sub' }, 'נכון ל-' + fmtDateTime(Date.now())),
+      h('div', { class: 'statement-sum' }, s.groups.map(g =>
+        h('div', { class: 'sum' }, h('span', null, groupTitle(g)), h('b', { class: g.total < 0 ? 'gold' : '' }, money(g.total, true))))),
+      h('div', { class: 'statement-total' },
+        b > 0 ? [h('p', { class: 'label' }, 'יתרה לתשלום'), figure(b, 'balance')]
+          : b < 0 ? [h('p', { class: 'label' }, 'יתרה לטובתך'), figure(-b, 'balance', 'gold')]
+            : h('p', { class: 'stamp', id: 'balance' }, 'שולם'))),
+    s.groups.map(g => h('section', { class: 'stmt-section' },
+      h('h2', null, groupTitle(g)),
+      h('ul', { class: 'history' }, g.entries.map(e => entryRow(p, e, true))))),
+    h('p', { class: 'note' }, 'פירוט חשבון בלבד. זה לא קבלה ולא חשבונית מס.'),
+    dock([
+      isIOS() && sharing ? null : h('button', { class: 'btn outline', type: 'button', onclick: () => sendStatement(p.id, 'download') }, 'הורדת PDF'),
+      sharing ? h('button', { class: 'btn', type: 'button', onclick: () => sendStatement(p.id, 'share') }, isIOS() ? 'שמירה ושליחה' : 'שליחה') : null
+    ])
+  ];
+}
+
+/* ---------- מחירון משלוחים ---------- */
+
+function priceRow(price) {
+  const range = price.low ? 'טווח שוק ' + ltr(price.low + '–' + price.high) + ' ₪' : '';
+  const sub = [price.kind, range].filter(Boolean).join(', ');
+  return h('li', null,
+    h('button', { class: 'row', type: 'button', onclick: () => priceSheet(price.id) },
+      h('span', { class: 'main' },
+        h('span', { class: 'name' }, h('bdi', null, price.name)),
+        sub ? h('span', { class: 'sub' }, sub) : null),
+      h('span', { class: 'amt' }, money(price.agorot))));
+}
+
+function priceList() {
+  if (!state.prices.length) return [h('p', { class: 'empty' }, 'המחירון ריק. לחץ "+ מחיר חדש", או ייבא קובץ.')];
+  const q = searchKey(priceQuery);
+  let list = sortedPrices(state.prices);
+  if (priceKind !== 'all') list = list.filter(p => p.kind === priceKind);
+  if (q) list = list.filter(p => searchKey(p.name).includes(q));
+  if (!list.length) return [h('p', { class: 'empty' }, 'לא נמצא יישוב כזה.')];
+  return [h('ul', { class: 'people' }, list.map(priceRow))];
+}
+
+function pricesScreen() {
+  const rank = k => k === '' ? 100 : KIND_ORDER.includes(k) ? KIND_ORDER.indexOf(k) : 99; // סוגים מוכרים, אחר כך סוגים אחרים, ובסוף "ללא סוג"
+  const kinds = [...new Set(state.prices.map(p => p.kind))].sort((a, b) => rank(a) - rank(b) || a.localeCompare(b, 'he'));
+  if (priceKind !== 'all' && !kinds.includes(priceKind)) priceKind = 'all';
+  const box = h('div', { id: 'prices-box' });
+  const draw = () => box.replaceChildren(...priceList());
+  const search = h('input', {
+    class: 'search', type: 'search', placeholder: 'חיפוש יישוב', autocomplete: 'off', enterkeyhint: 'search',
+    'aria-label': 'חיפוש יישוב במחירון', value: priceQuery,
+    oninput: () => { priceQuery = search.value; draw(); }
+  });
+  draw();
+  return [
+    h('header', { class: 'top' }, h('button', { class: 'btn ghost', type: 'button', onclick: goBack }, icon(ICONS.back), 'חזרה')),
+    h('h1', { class: 'page-title' }, 'מחירון משלוחים'),
+    h('p', { class: 'sub' }, state.prices.length + ' יישובים. כשרושמים משלוח, המחיר מתמלא לבד ואפשר לשנות אותו ידנית.'),
+    search,
+    kinds.length > 1
+      ? h('div', { class: 'chips filter', role: 'group', 'aria-label': 'סינון לפי סוג' },
+        h('button', { class: 'chip', type: 'button', 'aria-pressed': String(priceKind === 'all'), onclick: () => { priceKind = 'all'; render(); } }, 'הכול'),
+        kinds.map(k => h('button', { class: 'chip', type: 'button', 'aria-pressed': String(priceKind === k), onclick: () => { priceKind = k; render(); } }, k || 'ללא סוג')))
+      : null,
+    box,
+    h('div', { class: 'tools' },
+      h('button', { class: 'link', type: 'button', onclick: exportPrices }, 'ייצוא לקובץ'),
+      h('button', { class: 'link', type: 'button', onclick: () => pricesInput.click() }, 'ייבוא מקובץ'),
+      h('button', { class: 'link', type: 'button', onclick: resetPricesSheet }, 'חזרה למחירון המקורי')),
+    dock(h('button', { class: 'btn', type: 'button', onclick: () => priceSheet(null) }, '+ מחיר חדש'))
   ];
 }
 
@@ -549,6 +1094,17 @@ const previewLine = () => h('p', { class: 'preview', 'aria-live': 'polite' });
 const errorLine = () => h('p', { class: 'error', role: 'alert' });
 const cancelButton = (close, label = 'ביטול') => h('button', { class: 'btn outline', type: 'button', onclick: close }, label);
 const actions = (...buttons) => h('div', { class: 'actions' }, buttons);
+
+// בורר של שתי אפשרויות (למשל "חייבים לי" / "אני חייב")
+function segmented(options, initial, onChange) {
+  let value = initial;
+  const sync = () => buttons.forEach((b, i) => b.setAttribute('aria-pressed', String(options[i][0] === value)));
+  const buttons = options.map(([id, label]) => h('button', {
+    class: 'seg-btn', type: 'button', 'aria-pressed': String(id === value),
+    onclick: () => { value = id; sync(); onChange(id); }
+  }, label));
+  return h('div', { class: 'seg', role: 'group' }, buttons);
+}
 
 function newPersonSheet() {
   openSheet('אדם חדש', close => {
@@ -581,6 +1137,7 @@ function newPersonSheet() {
 function amountSheet(personId) {
   const balance = balanceOf(findPerson(personId));
   openSheet('הוספת סכום', close => {
+    let direction = 'toMe';
     const amount = moneyInput({ autofocus: true });
     const note = textInput({ maxlength: 120, placeholder: 'למשל: חומרים' });
     const preview = previewLine();
@@ -588,9 +1145,10 @@ function amountSheet(personId) {
     const update = () => {
       const agorot = parseAmount(amount.value);
       error.textContent = '';
-      preview.textContent = agorot ? 'החוב אחרי ההוספה: ' + money(balance + agorot) : '';
+      preview.textContent = agorot ? 'אחרי ההוספה: ' + balanceSentence(balance + (direction === 'toMe' ? agorot : -agorot)) : '';
     };
     amount.addEventListener('input', update);
+    const switcher = segmented([['toMe', 'חייבים לי'], ['fromMe', 'אני חייב']], direction, id => { direction = id; update(); });
     const chips = h('div', { class: 'chips' }, [10, 20, 30, 50, 100].map(n =>
       h('button', { class: 'chip', type: 'button', onclick: () => {
         amount.value = plain((parseAmount(amount.value) || 0) + n * 100);
@@ -600,10 +1158,12 @@ function amountSheet(personId) {
       ev.preventDefault();
       const agorot = parseAmount(amount.value);
       if (!agorot) { error.textContent = 'כתוב סכום גדול מאפס, למשל 30 או 12.50.'; amount.focus(); return; }
-      if (!addEntry(personId, { type: 'amount', agorot, note: note.value.trim() })) { error.textContent = SAVE_FAILED; return; }
+      const type = direction === 'toMe' ? 'amount' : 'owe';
+      if (!addEntry(personId, { type, agorot, note: note.value.trim() })) { error.textContent = SAVE_FAILED; return; }
       close();
-      toast('נוספו ' + money(agorot));
+      toast(type === 'amount' ? 'נוספו ' + money(agorot) : 'נרשם שאתה חייב ' + money(agorot));
     } },
+      switcher,
       field('כמה? (₪)', amount),
       chips,
       field('בשביל מה? (לא חובה)', note),
@@ -660,32 +1220,146 @@ function hoursSheet(personId) {
   });
 }
 
+// משלוח: בוחרים יישוב מהמחירון (או כותבים יישוב חדש), המחיר מתמלא לבד ואפשר לשנות אותו
+function deliverySheet(personId) {
+  const balance = balanceOf(findPerson(personId));
+  openSheet('הוספת משלוח', close => {
+    const place = textInput({ autofocus: true, maxlength: 60, placeholder: 'חפש יישוב או כתוב שם' });
+    const price = moneyInput({ placeholder: '0' });
+    const qty = countInput({ value: '1' });
+    const note = textInput({ maxlength: 120, placeholder: 'למשל: חבילה לרופא' });
+    const suggestions = h('div', { class: 'sugg' });
+    const saveInput = h('input', { type: 'checkbox' });
+    const saveText = h('span');
+    const saveBox = h('label', { class: 'check', hidden: true }, saveInput, saveText);
+    const preview = previewLine();
+    const error = errorLine();
+    let matchedId = null;
+    let saveMode = null;
+
+    const known = () => findPrice(place.value);
+
+    const update = () => {
+      error.textContent = '';
+      const exact = known();
+      const q = searchKey(place.value);
+      const matches = q && !exact ? sortedPrices(state.prices).filter(p => searchKey(p.name).includes(q)).slice(0, 4) : [];
+      suggestions.replaceChildren(...matches.map(p => h('button', { type: 'button', onclick: () => { place.value = p.name; placeChanged(); } },
+        h('span', { class: 's-name' }, h('bdi', null, p.name)),
+        p.kind ? h('span', { class: 's-kind' }, p.kind) : null,
+        h('span', { class: 's-price' }, money(p.agorot)))));
+
+      const unit = parseAmount(price.value);
+      const name = place.value.trim().replace(/\s+/g, ' ');
+      const mode = !name ? null : !exact ? 'add' : unit && unit !== exact.agorot ? 'update' : null;
+      if (mode !== saveMode) { saveMode = mode; saveInput.checked = false; }
+      saveBox.hidden = !mode;
+      if (mode === 'add') saveText.textContent = 'הוסף את "' + name + '" למחירון';
+      if (mode === 'update') saveText.textContent = 'עדכן את המחיר במחירון ל-' + plainMoney(unit);
+
+      const count = parseCount(qty.value);
+      if (unit && count >= 1) {
+        const total = unit * count;
+        preview.textContent = (count > 1 ? ltr(String(count)) + ' × ' + money(unit) + ' = ' : '') + money(total) + '. אחרי ההוספה: ' + balanceSentence(balance + total);
+      } else preview.textContent = '';
+    };
+
+    // כשהיישוב המזוהה משתנה, המחיר מהמחירון נכנס. אחרי זה אפשר לשנות אותו בחופשיות.
+    const placeChanged = () => {
+      const exact = known();
+      if ((exact?.id ?? null) !== matchedId) {
+        matchedId = exact?.id ?? null;
+        if (exact) price.value = plain(exact.agorot);
+      }
+      update();
+    };
+    place.addEventListener('input', placeChanged);
+    price.addEventListener('input', update);
+    qty.addEventListener('input', update);
+
+    return h('form', { novalidate: true, onsubmit: ev => {
+      ev.preventDefault();
+      const name = place.value.trim().replace(/\s+/g, ' ');
+      const unit = parseAmount(price.value);
+      const count = parseCount(qty.value);
+      if (!name) { error.textContent = 'כתוב או בחר יישוב.'; place.focus(); return; }
+      if (!unit) { error.textContent = 'כתוב מחיר למשלוח, למשל 55.'; price.focus(); return; }
+      if (!count || count < 1 || count > 999) { error.textContent = 'כתוב כמה משלוחים (מספר שלם, למשל 1).'; qty.focus(); return; }
+      const total = unit * count;
+      if (total > MAX_AGOROT) { error.textContent = 'יוצא סכום לא הגיוני. בדוק את המספרים.'; price.focus(); return; }
+      const exact = findPrice(name);
+      const remember = saveInput.checked && !saveBox.hidden;
+      const extra = remember ? s => {
+        if (exact) { const item = s.prices.find(p => p.id === exact.id); if (item) item.agorot = unit; }
+        else s.prices.push({ id: uid(), name, kind: '', agorot: unit, low: null, high: null });
+      } : null;
+      if (!addEntry(personId, { type: 'delivery', place: exact ? exact.name : name, unit, qty: count, agorot: total, note: note.value.trim() }, extra)) {
+        error.textContent = SAVE_FAILED;
+        return;
+      }
+      close();
+      toast('נוסף משלוח ' + money(total));
+    } },
+      field('יישוב', place),
+      suggestions,
+      h('div', { class: 'pair' }, field('מחיר למשלוח (₪)', price), field('כמה משלוחים', qty)),
+      saveBox,
+      field('הערה (לא חובה)', note),
+      preview,
+      error,
+      actions(h('button', { class: 'btn', type: 'submit' }, 'הוסף'), cancelButton(close)));
+  });
+}
+
 function paymentSheet(personId) {
   const balance = balanceOf(findPerson(personId));
   openSheet('רישום תשלום', close => {
+    let direction = 'in'; // in: שילמו לי. out: אני שילמתי.
     const amount = moneyInput({ autofocus: true });
+    const label = h('span', null, 'כמה קיבלת? (₪)');
     const note = textInput({ maxlength: 120, placeholder: 'למשל: מזומן, ביט' });
+    const chipBox = h('div', { class: 'chips' });
     const preview = previewLine();
     const error = errorLine();
+
+    const drawChip = () => {
+      const all = direction === 'in' ? balance : -balance;
+      chipBox.replaceChildren();
+      if (all > 0) {
+        chipBox.append(h('button', { class: 'chip', type: 'button', onclick: () => { amount.value = plain(all); update(); } },
+          (direction === 'in' ? 'כל החוב: ' : 'כל מה שאתה חייב: ') + money(all)));
+      }
+      chipBox.hidden = all <= 0;
+    };
     const update = () => {
       const agorot = parseAmount(amount.value);
       error.textContent = '';
-      if (!agorot) preview.textContent = '';
-      else if (agorot > balance) preview.textContent = 'זה יותר מהחוב. ' + money(agorot - Math.max(balance, 0)) + ' יירשמו כתשלום מראש.';
-      else preview.textContent = 'יישאר לשלם: ' + money(balance - agorot);
+      if (!agorot) { preview.textContent = ''; return; }
+      const after = direction === 'in' ? balance - agorot : balance + agorot;
+      const outstanding = Math.max(direction === 'in' ? balance : -balance, 0);
+      const over = agorot > outstanding;
+      preview.textContent = (over ? (direction === 'in' ? 'זה יותר מהחוב, אז זה נרשם כתשלום מראש. ' : 'זה יותר ממה שהיית חייב. ') : '') + 'אחרי התשלום: ' + balanceSentence(after);
     };
     amount.addEventListener('input', update);
+    const switcher = segmented([['in', 'שילמו לי'], ['out', 'אני שילמתי']], direction, id => {
+      direction = id;
+      label.textContent = id === 'in' ? 'כמה קיבלת? (₪)' : 'כמה שילמת? (₪)';
+      drawChip();
+      update();
+    });
+    drawChip();
+
     return h('form', { novalidate: true, onsubmit: ev => {
       ev.preventDefault();
       const agorot = parseAmount(amount.value);
-      if (!agorot) { error.textContent = 'כתוב כמה קיבלת.'; amount.focus(); return; }
-      if (!addEntry(personId, { type: 'payment', agorot, note: note.value.trim() })) { error.textContent = SAVE_FAILED; return; }
+      if (!agorot) { error.textContent = direction === 'in' ? 'כתוב כמה קיבלת.' : 'כתוב כמה שילמת.'; amount.focus(); return; }
+      if (!addEntry(personId, { type: direction === 'in' ? 'payment' : 'repay', agorot, note: note.value.trim() })) { error.textContent = SAVE_FAILED; return; }
       close();
       toast('התשלום נרשם');
     } },
-      field('כמה קיבלת? (₪)', amount),
-      balance > 0 && h('div', { class: 'chips' },
-        h('button', { class: 'chip', type: 'button', onclick: () => { amount.value = plain(balance); update(); } }, 'כל החוב: ' + money(balance))),
+      switcher,
+      h('label', { class: 'field' }, label, amount),
+      chipBox,
       field('הערה (לא חובה)', note),
       preview,
       error,
@@ -733,13 +1407,13 @@ function deleteEntrySheet(personId, entryId) {
 function deletePersonSheet(personId) {
   const person = findPerson(personId);
   const balance = balanceOf(person);
-  openSheet('למחוק את \u2068' + person.name + '\u2069?', close => [
-    h('p', null, (balance > 0 ? 'עדיין נשאר לשלם לך ' + money(balance) + '. ' : '') + 'כל ההיסטוריה תימחק ואי אפשר לבטל.'),
+  openSheet('למחוק את ⁨' + person.name + '⁩?', close => [
+    h('p', null, (balance > 0 ? 'עדיין נשאר לשלם לך ' + money(balance) + '. ' : balance < 0 ? 'עדיין אתה חייב ' + money(-balance) + '. ' : '') + 'כל ההיסטוריה תימחק ואי אפשר לבטל.'),
     actions(
       h('button', { class: 'btn danger', type: 'button', onclick: () => {
         const ok = commit(s => { s.people = s.people.filter(p => p.id !== personId); });
         close();
-        if (ok) { goHome(); toast('נמחק מהפנקס'); }
+        if (ok) { goBack(); toast('נמחק מהפנקס'); }
       } }, 'מחק'),
       cancelButton(close))
   ]);
@@ -758,9 +1432,162 @@ function toast(message) {
   toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
 }
 
-/* ---------- גיבוי: דוח PDF שאפשר גם לשחזר ממנו ----------
-   כל עמוד מצויר על קנבס (כך העברית יוצאת נכון, בלי ספריות ובלי אינטרנט),
-   ובתוך ה-PDF מצורפים הנתונים עצמם לצורך שחזור. */
+/* ---------- מחירון: הוספה, עריכה, מחיקה, ייצוא וייבוא ---------- */
+
+function priceSheet(id) {
+  const existing = id ? state.prices.find(p => p.id === id) : null;
+  openSheet(existing ? 'עריכת מחיר' : 'מחיר חדש', close => {
+    let kind = existing ? existing.kind : '';
+    const name = textInput({ autofocus: !existing, maxlength: 60, value: existing?.name ?? '', placeholder: 'למשל: אופקים' });
+    const price = moneyInput({ value: existing ? plain(existing.agorot) : '', placeholder: '0' });
+    const error = errorLine();
+    const kinds = [...KIND_ORDER, ...(existing && existing.kind && !KIND_ORDER.includes(existing.kind) ? [existing.kind] : []), ''];
+    const kindBox = h('div', { class: 'chips', role: 'group', 'aria-label': 'סוג' });
+    const drawKinds = () => kindBox.replaceChildren(...kinds.map(k =>
+      h('button', { class: 'chip', type: 'button', 'aria-pressed': String(kind === k), onclick: () => { kind = k; drawKinds(); } }, k || 'ללא סוג')));
+    drawKinds();
+    return h('form', { novalidate: true, onsubmit: ev => {
+      ev.preventDefault();
+      const clean = name.value.trim().replace(/\s+/g, ' ');
+      const agorot = parseAmount(price.value);
+      if (!clean) { error.textContent = 'כתוב שם של יישוב.'; name.focus(); return; }
+      if (state.prices.some(p => p.id !== id && searchKey(p.name) === searchKey(clean))) { error.textContent = 'היישוב הזה כבר במחירון.'; name.focus(); return; }
+      if (!agorot) { error.textContent = 'כתוב מחיר, למשל 55.'; price.focus(); return; }
+      const ok = commit(s => {
+        if (existing) {
+          const item = s.prices.find(p => p.id === id);
+          item.name = clean;
+          item.kind = kind;
+          item.agorot = agorot;
+        } else s.prices.push({ id: uid(), name: clean, kind, agorot, low: null, high: null });
+      });
+      if (!ok) { error.textContent = SAVE_FAILED; return; }
+      close();
+      toast(existing ? 'המחיר עודכן' : 'נוסף למחירון');
+    } },
+      field('יישוב', name),
+      h('p', { class: 'sub' }, 'סוג'),
+      kindBox,
+      field('מחיר למשלוח (₪)', price),
+      existing && existing.low ? h('p', { class: 'sub' }, 'טווח שוק: ' + ltr(existing.low + '–' + existing.high) + ' ₪') : null,
+      error,
+      actions(
+        h('button', { class: 'btn', type: 'submit' }, 'שמור'),
+        cancelButton(close),
+        existing ? h('button', { class: 'btn danger', type: 'button', onclick: () => deletePriceSheet(id) }, 'מחיקה') : null));
+  });
+}
+
+function deletePriceSheet(id) {
+  const item = state.prices.find(p => p.id === id);
+  if (!item) return;
+  openSheet('למחוק מהמחירון?', close => [
+    h('p', null, '⁨' + item.name + '⁩ יימחק מהמחירון. משלוחים שכבר נרשמו לא ישתנו.'),
+    actions(
+      h('button', { class: 'btn danger', type: 'button', onclick: () => {
+        const ok = commit(s => { s.prices = s.prices.filter(p => p.id !== id); });
+        close();
+        if (ok) toast('נמחק מהמחירון');
+      } }, 'מחק'),
+      cancelButton(close))
+  ]);
+}
+
+function resetPricesSheet() {
+  openSheet('לחזור למחירון המקורי?', close => [
+    h('p', null, 'המחירון יחזור ל-' + SEED_PRICES.length + ' היישובים והמחירים המקוריים. שינויים והוספות שעשית במחירון יימחקו. משלוחים שכבר נרשמו לא ישתנו.'),
+    actions(
+      h('button', { class: 'btn danger', type: 'button', onclick: () => {
+        const ok = commit(s => { s.prices = defaultPrices(); });
+        close();
+        if (ok) toast('המחירון חזר למקור');
+      } }, 'החזר למקור'),
+      cancelButton(close))
+  ]);
+}
+
+function exportPrices() {
+  const now = Date.now();
+  const payload = {
+    app: APP_ID,
+    kind: 'delivery-prices',
+    version: 1,
+    exportedAt: new Date(now).toISOString(),
+    currency: 'ILS',
+    note: 'price = המחיר שלי למשלוח בשקלים. type = סוג היישוב. marketLow ו-marketHigh = טווח שוק אם ידוע. אפשר להוסיף שורות ולשנות מחירים, ולייבא בחזרה לאפליקציה.',
+    prices: sortedPrices(state.prices).map(p => ({
+      name: p.name,
+      type: p.kind,
+      price: p.agorot / 100,
+      ...(p.low ? { marketLow: p.low, marketHigh: p.high } : {})
+    }))
+  };
+  const file = new File([JSON.stringify(payload, null, 2)], 'מחירון משלוחים ' + dateStamp(now) + '.json', { type: 'application/json' });
+  downloadFile(file);
+  openSheet('הקובץ ירד לטלפון', close => [
+    h('p', null, 'בקובץ יש את כל ' + state.prices.length + ' היישובים והמחירים. כדי לעבוד עליו עם Claude: פותחים שיחה, מעלים את הקובץ וכותבים מה לשנות או להוסיף.'),
+    h('p', { class: 'sub' }, 'את הקובץ המעודכן מייבאים בחזרה עם "ייבוא מקובץ".'),
+    actions(
+      canShare(file) ? h('button', { class: 'btn', type: 'button', onclick: () => { close(); shareFile(file); } }, 'שלח') : null,
+      cancelButton(close, 'סגור'))
+  ]);
+}
+
+function parsePriceFile(raw) {
+  let data;
+  try { data = JSON.parse(raw); } catch { throw new Error('הקובץ הזה אינו קובץ מחירון תקין.'); }
+  const list = Array.isArray(data) ? data : Array.isArray(data?.prices) ? data.prices : null;
+  if (!list) throw new Error('לא מצאתי בקובץ רשימת מחירים.');
+  if (list.length > 2000) throw new Error('יש בקובץ יותר מדי שורות.');
+  const rows = [];
+  const seen = new Set();
+  let skipped = 0;
+  for (const item of list) {
+    const name = text(item?.name ?? item?.place, 60).trim().replace(/\s+/g, ' ');
+    const agorot = parseAmount(item?.price);
+    const key = searchKey(name);
+    if (!name || !agorot || seen.has(key)) { skipped++; continue; }
+    seen.add(key);
+    const low = Number(item.marketLow);
+    const high = Number(item.marketHigh);
+    const range = Number.isInteger(low) && Number.isInteger(high) && low > 0 && low <= high && high <= 1000000;
+    rows.push({ id: uid(), name, kind: text(item.type ?? item.kind, 20).trim(), agorot, low: range ? low : null, high: range ? high : null });
+  }
+  if (!rows.length) throw new Error('לא נמצאה אף שורה תקינה. בכל שורה צריך שם ומחיר.');
+  return { rows, skipped };
+}
+
+const pricesInput = document.getElementById('prices-input');
+
+pricesInput.addEventListener('change', async () => {
+  const file = pricesInput.files[0];
+  pricesInput.value = '';
+  if (!file) return;
+  let parsed;
+  try { parsed = parsePriceFile(await file.text()); }
+  catch (error) { messageSheet('לא הצלחתי לייבא', error.message); return; }
+  const { rows, skipped } = parsed;
+  openSheet('לייבא את המחירון?', close => {
+    const error = errorLine();
+    return [
+      h('p', null, 'בקובץ ' + rows.length + ' יישובים' + (skipped ? ', ו-' + skipped + ' שורות דולגו (חסר שם או מחיר, או שם כפול)' : '') + '.'),
+      h('p', null, 'המחירון הנוכחי (' + state.prices.length + ' יישובים) יוחלף. משלוחים שכבר נרשמו לא ישתנו.'),
+      error,
+      actions(
+        h('button', { class: 'btn', type: 'button', onclick: () => {
+          if (!commit(s => { s.prices = rows; })) { error.textContent = SAVE_FAILED; return; }
+          close();
+          toast('המחירון יובא');
+        } }, 'ייבא'),
+        cancelButton(close))
+    ];
+  });
+});
+
+/* ---------- PDF: דוח גיבוי ודף חשבון ----------
+   כל עמוד מצויר על קנבס (כך העברית יוצאת נכון, בלי ספריות ובלי אינטרנט).
+   בדוח הגיבוי מצורפים בתוך ה-PDF גם הנתונים עצמם לצורך שחזור.
+   בדף החשבון של אדם אחד אין שום צירוף: רק מה שרואים בעמודים. */
 
 const PAGE_W = 1240;
 const PAGE_H = 1754;
@@ -772,6 +1599,7 @@ const PDF_GOLD = '#D4AF37';
 const PDF_TEXT = '#F5F3EF';
 const PDF_MUTED = 'rgba(245, 243, 239, .72)';
 const PDF_LINE = 'rgba(212, 175, 55, .35)';
+const STATEMENT_FOOTER = 'פירוט חשבון בלבד. זה לא קבלה ולא חשבונית מס.';
 const fontOf = (size, weight = 400) => weight + ' ' + size + 'px ' + PDF_FONT;
 
 function newCanvas() {
@@ -821,80 +1649,96 @@ function wrapText(ctx, value, width) {
   return lines.length ? lines : [''];
 }
 
-function layoutReport(data, now) {
+// ארגז כלים לשרטוט עמודים: כל פעולה נשמרת ומתבצעת אחר כך על הקנבס של העמוד שלה
+function pageKit() {
   const { ctx: ruler } = newCanvas();
-  const pages = [[]];
-  const bottom = PAGE_H - 130;
-  const right = PAGE_W - MARGIN;
-  const textRight = right - 28;
-  const textLeft = MARGIN + 28;
-  let y = MARGIN;
-
-  const add = op => pages[pages.length - 1].push(op);
-  const widthOf = (value, size, weight) => { ruler.font = fontOf(size, weight); return ruler.measureText(value).width; };
-  const write = (value, x, atY, size, { weight = 400, color = PDF_TEXT, align = 'right' } = {}) => add(ctx => {
+  const k = {
+    pages: [[]],
+    y: MARGIN,
+    bottom: PAGE_H - 130,
+    right: PAGE_W - MARGIN,
+    textRight: PAGE_W - MARGIN - 28,
+    textLeft: MARGIN + 28
+  };
+  const add = op => k.pages[k.pages.length - 1].push(op);
+  k.widthOf = (value, size, weight) => { ruler.font = fontOf(size, weight); return ruler.measureText(value).width; };
+  k.write = (value, x, atY, size, { weight = 400, color = PDF_TEXT, align = 'right' } = {}) => add(ctx => {
     ctx.font = fontOf(size, weight);
     ctx.fillStyle = color;
     ctx.textAlign = align;
     ctx.fillText(value, x, atY);
   });
-  const rule = atY => add(ctx => {
+  k.rule = atY => add(ctx => {
     ctx.fillStyle = PDF_LINE;
-    ctx.fillRect(MARGIN, atY, right - MARGIN, 2);
+    ctx.fillRect(MARGIN, atY, k.right - MARGIN, 2);
   });
-  const goldRule = (atY, from = MARGIN, to = right) => add(ctx => {
+  k.thinRule = (atY, from, to) => add(ctx => {
+    ctx.fillStyle = PDF_LINE;
+    ctx.fillRect(from, atY, to - from, 1);
+  });
+  k.goldRule = (atY, from = MARGIN, to = k.right) => add(ctx => {
     ctx.fillStyle = goldGradient(ctx, from, to);
     ctx.fillRect(from, atY, to - from, 3);
   });
-  const card = (top, height) => add(ctx => {
-    roundedPath(ctx, MARGIN, top, right - MARGIN, height, 20);
+  k.card = (top, height) => add(ctx => {
+    roundedPath(ctx, MARGIN, top, k.right - MARGIN, height, 20);
     ctx.fillStyle = PDF_CARD;
     ctx.fill();
     ctx.strokeStyle = PDF_LINE;
     ctx.lineWidth = 2;
     ctx.stroke();
   });
-  const lines = (value, width, size, weight) => { ruler.font = fontOf(size, weight); return wrapText(ruler, value, width); };
-  const ensure = height => {
-    if (y + height <= bottom) return false;
-    pages.push([]);
-    y = MARGIN;
+  k.lines = (value, width, size, weight) => { ruler.font = fontOf(size, weight); return wrapText(ruler, value, width); };
+  k.ensure = height => {
+    if (k.y + height <= k.bottom) return false;
+    k.pages.push([]);
+    k.y = MARGIN;
     return true;
   };
+  return k;
+}
 
-  y += 50;
-  write('דוח חובות', right, y, 56, { weight: 800 });
-  y += 48;
-  write('הופק ב-' + fmtDateTime(now), right, y, 26, { color: PDF_MUTED });
+function layoutReport(data, now) {
+  const k = pageKit();
+  const { write, rule, goldRule, card, lines, widthOf, right, textRight, textLeft } = k;
 
-  const credit = totalCredit(data);
-  const total = money(totalOwed(data));
-  const cardTop = y + 36;
-  const cardHeight = credit > 0 ? 222 : 176;
+  k.y += 50;
+  write('דוח חובות', right, k.y, 56, { weight: 800 });
+  k.y += 48;
+  write('הופק ב-' + fmtDateTime(now), right, k.y, 26, { color: PDF_MUTED });
+
+  const owed = totalOwed(data);
+  const owe = totalOwe(data);
+  const net = owed - owe;
+  const netLabel = net < 0 ? 'סך הכול אתה חייב' : net === 0 && data.people.length ? 'אין חוב נטו' : 'סך הכול חייבים לך';
+  const total = money(Math.abs(net));
+  const cardTop = k.y + 36;
+  const cardHeight = 232;
   card(cardTop, cardHeight);
-  write('סך הכול חייבים לך', textRight, cardTop + 52, 28, { color: PDF_MUTED });
-  write(total, textRight, cardTop + 124, 60, { weight: 800 });
+  write(netLabel, textRight, cardTop + 52, 28, { color: PDF_MUTED });
+  write(total, textRight, cardTop + 124, 60, { weight: 800, color: net < 0 ? PDF_GOLD : PDF_TEXT });
   const totalWidth = widthOf(total, 60, 800);
   goldRule(cardTop + 141, textRight - totalWidth, textRight);
   goldRule(cardTop + 150, textRight - totalWidth, textRight);
-  if (credit > 0) write('קיבלת מראש ' + money(credit), textRight, cardTop + 198, 26, { color: PDF_GOLD });
-  y = cardTop + cardHeight;
+  write('חייבים לי ' + money(owed), textRight, cardTop + 204, 26, { color: PDF_MUTED });
+  write('אני חייב ' + money(owe), textLeft, cardTop + 204, 26, { color: PDF_GOLD, align: 'left' });
+  k.y = cardTop + cardHeight;
 
-  y += 70;
-  write('סיכום לפי אנשים', right, y, 34, { weight: 800 });
-  y += 22;
-  goldRule(y);
+  k.y += 70;
+  write('סיכום לפי אנשים', right, k.y, 34, { weight: 800 });
+  k.y += 22;
+  goldRule(k.y);
   for (const p of byBalance(data)) {
     const nameLines = lines(p.name, 640, 28, 400);
-    ensure(24 + nameLines.length * 38);
-    y += 40;
-    nameLines.forEach((line, i) => write(line, textRight, y + i * 38, 28));
+    k.ensure(24 + nameLines.length * 38);
+    k.y += 40;
+    nameLines.forEach((line, i) => write(line, textRight, k.y + i * 38, 28));
     const balance = balanceOf(p);
     const settled = balance === 0 && p.entries.length > 0;
-    const label = balance < 0 ? 'מראש ' + money(-balance) : settled ? 'שולם' : money(balance);
-    write(label, textLeft, y, 28, { weight: 700, align: 'left', color: balance < 0 || settled ? PDF_GOLD : PDF_TEXT });
-    y += (nameLines.length - 1) * 38 + 18;
-    rule(y);
+    const label = balance < 0 ? 'אתה חייב ' + money(-balance) : settled ? 'שולם' : money(balance);
+    write(label, textLeft, k.y, 28, { weight: 700, align: 'left', color: balance < 0 || settled ? PDF_GOLD : PDF_TEXT });
+    k.y += (nameLines.length - 1) * 38 + 18;
+    rule(k.y);
   }
 
   const descRight = textRight - 290;
@@ -903,35 +1747,109 @@ function layoutReport(data, now) {
   const tableHead = (title, balanceText) => {
     const titleLines = lines(title, 600, 34, 800);
     const height = 36 + titleLines.length * 44;
-    card(y, height);
-    titleLines.forEach((line, i) => write(line, textRight, y + 52 + i * 44, 34, { weight: 800 }));
-    write(balanceText, textLeft, y + 52, 30, { weight: 800, align: 'left' });
-    y += height + 36;
-    write('תאריך', textRight, y, 22, { color: PDF_MUTED });
-    write('פירוט', descRight, y, 22, { color: PDF_MUTED });
-    write('סכום', textLeft, y, 22, { color: PDF_MUTED, align: 'left' });
-    y += 14;
-    goldRule(y);
+    card(k.y, height);
+    titleLines.forEach((line, i) => write(line, textRight, k.y + 52 + i * 44, 34, { weight: 800 }));
+    write(balanceText, textLeft, k.y + 52, 30, { weight: 800, align: 'left' });
+    k.y += height + 36;
+    write('תאריך', textRight, k.y, 22, { color: PDF_MUTED });
+    write('פירוט', descRight, k.y, 22, { color: PDF_MUTED });
+    write('סכום', textLeft, k.y, 22, { color: PDF_MUTED, align: 'left' });
+    k.y += 14;
+    goldRule(k.y);
   };
 
   for (const p of byBalance(data).filter(p => p.entries.length)) {
     const balance = balanceOf(p);
-    const balanceText = balance > 0 ? 'נשאר: ' + money(balance) : balance < 0 ? 'מראש: ' + money(-balance) : 'שולם';
-    y += 40;
-    ensure(240);
+    const balanceText = balance > 0 ? 'נשאר: ' + money(balance) : balance < 0 ? 'אתה חייב: ' + money(-balance) : 'שולם';
+    k.y += 40;
+    k.ensure(240);
     tableHead(p.name, balanceText);
     for (const e of [...p.entries].sort((a, b) => a.at - b.at)) {
-      const desc = lines(describe(e) + (e.note ? ', \u2068' + e.note + '\u2069' : ''), descWidth, 26, 400);
-      if (ensure(24 + desc.length * 36)) tableHead(p.name + ' (המשך)', balanceText);
-      y += 36;
-      write(fmtDateTime(e.at), textRight, y, 23, { color: PDF_MUTED });
-      desc.forEach((line, i) => write(line, descRight, y + i * 36, 26));
-      write(money(signed(e), true), textLeft, y, 26, { weight: 700, align: 'left', color: e.type === 'payment' ? PDF_GOLD : PDF_TEXT });
-      y += (desc.length - 1) * 36 + 16;
-      rule(y);
+      const desc = lines(fullDescription(e), descWidth, 26, 400);
+      if (k.ensure(24 + desc.length * 36)) tableHead(p.name + ' (המשך)', balanceText);
+      k.y += 36;
+      write(fmtDateTime(e.at), textRight, k.y, 23, { color: PDF_MUTED });
+      desc.forEach((line, i) => write(line, descRight, k.y + i * 36, 26));
+      write(money(signed(e), true), textLeft, k.y, 26, { weight: 700, align: 'left', color: signed(e) < 0 ? PDF_GOLD : PDF_TEXT });
+      k.y += (desc.length - 1) * 36 + 16;
+      rule(k.y);
     }
   }
-  return pages;
+  return k.pages;
+}
+
+// דף חשבון של אדם אחד: סיכום לפי סוג, יתרה סופית, ואז רשימה מסודרת לכל סוג
+function layoutStatement(person, now) {
+  const k = pageKit();
+  const { write, rule, goldRule, thinRule, card, lines, widthOf, right, textRight, textLeft } = k;
+  const s = statementData(person);
+  const b = s.balance;
+
+  k.y += 50;
+  write('דף חשבון', right, k.y, 56, { weight: 800 });
+  const nameLines = lines(person.name, right - MARGIN, 40, 700);
+  nameLines.forEach((line, i) => write(line, right, k.y + 58 + i * 50, 40, { weight: 700, color: PDF_GOLD }));
+  k.y += 58 + (nameLines.length - 1) * 50 + 46;
+  write('נכון ל-' + fmtDateTime(now), right, k.y, 26, { color: PDF_MUTED });
+
+  const rowH = 54;
+  const cardTop = k.y + 36;
+  const cardHeight = 20 + s.groups.length * rowH + 28 + 150;
+  card(cardTop, cardHeight);
+  let cy = cardTop + 20;
+  for (const g of s.groups) {
+    cy += rowH;
+    write(groupTitle(g), textRight, cy - 16, 28);
+    write(money(g.total, true), textLeft, cy - 16, 28, { weight: 700, align: 'left', color: g.total < 0 ? PDF_GOLD : PDF_TEXT });
+    thinRule(cy, textLeft, textRight);
+  }
+  cy += 28;
+  if (b === 0) {
+    write('החשבון מסודר', textRight, cy + 36, 28, { color: PDF_MUTED });
+    write('שולם', textRight, cy + 112, 60, { weight: 800, color: PDF_GOLD });
+  } else {
+    const figureText = money(Math.abs(b));
+    write(b > 0 ? 'יתרה לתשלום' : 'יתרה לטובתך', textRight, cy + 36, 28, { color: PDF_MUTED });
+    write(figureText, textRight, cy + 112, 60, { weight: 800, color: b < 0 ? PDF_GOLD : PDF_TEXT });
+    const figureWidth = widthOf(figureText, 60, 800);
+    goldRule(cy + 129, textRight - figureWidth, textRight);
+    goldRule(cy + 138, textRight - figureWidth, textRight);
+  }
+  k.y = cardTop + cardHeight;
+
+  const descRight = textRight - 290;
+  const descWidth = descRight - textLeft - 220;
+
+  const sectionHead = (g, cont) => {
+    const titleLines = lines(groupTitle(g) + (cont ? ' (המשך)' : ''), 640, 34, 800);
+    const height = 36 + titleLines.length * 44;
+    card(k.y, height);
+    titleLines.forEach((line, i) => write(line, textRight, k.y + 52 + i * 44, 34, { weight: 800 }));
+    write(money(g.total, true), textLeft, k.y + 52, 30, { weight: 800, align: 'left', color: g.total < 0 ? PDF_GOLD : PDF_TEXT });
+    k.y += height + 36;
+    write('תאריך', textRight, k.y, 22, { color: PDF_MUTED });
+    write('פירוט', descRight, k.y, 22, { color: PDF_MUTED });
+    write('סכום', textLeft, k.y, 22, { color: PDF_MUTED, align: 'left' });
+    k.y += 14;
+    goldRule(k.y);
+  };
+
+  for (const g of s.groups) {
+    k.y += 40;
+    k.ensure(240);
+    sectionHead(g, false);
+    for (const e of g.entries) {
+      const desc = lines(fullDescription(e, true), descWidth, 26, 400);
+      if (k.ensure(24 + desc.length * 36)) sectionHead(g, true);
+      k.y += 36;
+      write(fmtDateTime(e.at), textRight, k.y, 23, { color: PDF_MUTED });
+      desc.forEach((line, i) => write(line, descRight, k.y + i * 36, 26));
+      write(money(signed(e), true), textLeft, k.y, 26, { weight: 700, align: 'left', color: signed(e) < 0 ? PDF_GOLD : PDF_TEXT });
+      k.y += (desc.length - 1) * 36 + 16;
+      rule(k.y);
+    }
+  }
+  return k.pages;
 }
 
 function base64FromBytes(bytes) {
@@ -941,6 +1859,7 @@ function base64FromBytes(bytes) {
 }
 const bytesFromBase64 = value => Uint8Array.from(atob(value), c => c.charCodeAt(0));
 
+// attachment: טקסט שמוטמע בקובץ (לגיבוי בלבד). בלי attachment יוצא PDF רגיל בלי שום נתון נסתר.
 function writePdf(images, attachment) {
   const encoder = new TextEncoder();
   const parts = [];
@@ -957,14 +1876,17 @@ function writePdf(images, attachment) {
     if (stream) { put('stream\n'); put(stream); put('\nendstream\n'); }
     put('endobj\n');
   };
-  const pageId = i => 5 + i * 3;
+  const base = attachment ? 5 : 3;
+  const pageId = i => base + i * 3;
 
   put('%PDF-1.7\n');
   put(new Uint8Array([37, 226, 227, 207, 211, 10]));
-  object(1, '/Type /Catalog /Pages 2 0 R /Names << /EmbeddedFiles << /Names [(backup.txt) 3 0 R] >> >>');
+  object(1, '/Type /Catalog /Pages 2 0 R' + (attachment ? ' /Names << /EmbeddedFiles << /Names [(backup.txt) 3 0 R] >> >>' : ''));
   object(2, '/Type /Pages /Count ' + images.length + ' /Kids [' + images.map((_, i) => pageId(i) + ' 0 R').join(' ') + ']');
-  object(3, '/Type /Filespec /F (backup.txt) /UF (backup.txt) /EF << /F 4 0 R >>');
-  object(4, '/Type /EmbeddedFile', encoder.encode(attachment));
+  if (attachment) {
+    object(3, '/Type /Filespec /F (backup.txt) /UF (backup.txt) /EF << /F 4 0 R >>');
+    object(4, '/Type /EmbeddedFile', encoder.encode(attachment));
+  }
   images.forEach((jpeg, i) => {
     const id = pageId(i);
     object(id, '/Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im0 ' + (id + 2) + ' 0 R >> >> /Contents ' + (id + 1) + ' 0 R');
@@ -972,7 +1894,7 @@ function writePdf(images, attachment) {
     object(id + 2, '/Type /XObject /Subtype /Image /Width ' + PAGE_W + ' /Height ' + PAGE_H + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode', jpeg);
   });
 
-  const count = 5 + images.length * 3;
+  const count = base + images.length * 3;
   const xref = size;
   put('xref\n0 ' + count + '\n0000000000 65535 f \n');
   for (let id = 1; id < count; id++) put(String(offsets[id]).padStart(10, '0') + ' 00000 n \n');
@@ -984,23 +1906,30 @@ function writePdf(images, attachment) {
   return out;
 }
 
-function buildBackupPdf(data, now) {
-  const pages = layoutReport(data, now);
+function renderPages(pages, footerText) {
   const { canvas, ctx } = newCanvas();
-  const images = pages.map((ops, i) => {
+  return pages.map((ops, i) => {
     ctx.fillStyle = PDF_BG;
     ctx.fillRect(0, 0, PAGE_W, PAGE_H);
     ops.forEach(op => op(ctx));
     ctx.font = fontOf(21);
     ctx.fillStyle = PDF_MUTED;
     ctx.textAlign = 'right';
-    ctx.fillText('לשחזור: באפליקציה לוחצים "שחזור מגיבוי" ובוחרים את הקובץ הזה.', PAGE_W - MARGIN, PAGE_H - 60);
+    ctx.fillText(footerText, PAGE_W - MARGIN, PAGE_H - 60);
     ctx.textAlign = 'left';
     ctx.fillText('עמוד ' + (i + 1) + ' מתוך ' + pages.length, MARGIN, PAGE_H - 60);
     return bytesFromBase64(canvas.toDataURL('image/jpeg', 0.93).split(',')[1]);
   });
+}
+
+function buildBackupPdf(data, now) {
+  const images = renderPages(layoutReport(data, now), 'לשחזור: באפליקציה לוחצים "שחזור מגיבוי" ובוחרים את הקובץ הזה.');
   const payload = base64FromBytes(new TextEncoder().encode(JSON.stringify({ app: APP_ID, exportedAt: now, data })));
   return writePdf(images, 'HOVOT-BACKUP:' + payload + ':END-BACKUP');
+}
+
+function buildStatementPdf(person, now) {
+  return writePdf(renderPages(layoutStatement(person, now), STATEMENT_FOOTER), null);
 }
 
 function readBackup(bytes) {
@@ -1008,8 +1937,10 @@ function readBackup(bytes) {
   if (!found) throw new Error('no backup inside');
   const parsed = JSON.parse(new TextDecoder().decode(bytesFromBase64(found[1])));
   if (parsed.app !== APP_ID) throw new Error('other app');
-  return { exportedAt: parsed.exportedAt, data: normalize(parsed.data) };
+  return { exportedAt: Number.isFinite(parsed.exportedAt) ? parsed.exportedAt : Date.now(), data: normalize(parsed.data) };
 }
+
+/* ---------- שמירה ושיתוף של קבצים ---------- */
 
 function downloadFile(file) {
   const url = URL.createObjectURL(file);
@@ -1020,22 +1951,47 @@ function downloadFile(file) {
   setTimeout(() => URL.revokeObjectURL(url), 60000);
 }
 
+const canShare = file => { try { return Boolean(navigator.canShare?.({ files: [file] })); } catch { return false; } };
+const canShareFiles = () => canShare(new File(['x'], 'x.pdf', { type: 'application/pdf' }));
+
+async function shareFile(file, extra = {}) {
+  try {
+    await navigator.share({ files: [file], ...extra });
+    return true;
+  } catch (error) {
+    if (error.name !== 'AbortError') { downloadFile(file); toast('השיתוף לא עבד. הקובץ ירד לטלפון.'); }
+    return false;
+  }
+}
+
+function openLink(url) {
+  const link = h('a', { href: url, target: '_blank', rel: 'noopener noreferrer' });
+  document.body.append(link);
+  link.click();
+  link.remove();
+}
+
+/* ---------- גיבוי ושחזור ---------- */
+
+function backupFile(now) {
+  const date = new Date(now);
+  const stamp = dateStamp(now) + ' ' + two(date.getHours()) + '-' + two(date.getMinutes());
+  return new File([buildBackupPdf({ ...state, lastBackupAt: now }, now)], 'גיבוי חובות ' + stamp + '.pdf', { type: 'application/pdf' });
+}
+
 function doBackup() {
   const now = Date.now();
   let file;
   try {
-    const date = new Date(now);
-    const two = n => String(n).padStart(2, '0');
-    const stamp = date.getFullYear() + '-' + two(date.getMonth() + 1) + '-' + two(date.getDate()) + ' ' + two(date.getHours()) + '-' + two(date.getMinutes());
-    file = new File([buildBackupPdf({ ...state, lastBackupAt: now }, now)], 'גיבוי חובות ' + stamp + '.pdf', { type: 'application/pdf' });
+    file = backupFile(now);
   } catch (error) {
     console.error(error);
     messageSheet('הגיבוי נכשל', 'לא הצלחתי ליצור את ה-PDF. סגור את האפליקציה, פתח שוב ונסה.');
     return;
   }
 
-  const canShare = Boolean(navigator.canShare?.({ files: [file] }));
-  const viaShare = isIOS() && canShare; // באייפון שומרים דרך חלון השיתוף
+  const shareable = canShare(file);
+  const viaShare = isIOS() && shareable; // באייפון שומרים דרך חלון השיתוף
   const markDone = () => commit(s => { s.lastBackupAt = now; });
   const share = async () => {
     try {
@@ -1051,11 +2007,11 @@ function doBackup() {
     h('p', null, viaShare
       ? 'לחץ "שמור PDF" ובחר "שמור בקבצים".'
       : 'הוא בתיקיית ההורדות. כדאי לשמור עותק גם מחוץ לטלפון, למשל בדרייב או במייל.'),
-    h('p', { class: 'sub' }, 'הקובץ מכיל את כל האנשים והסכומים.'),
+    h('p', { class: 'sub' }, 'הקובץ מכיל את כל האנשים, הסכומים והמחירון.'),
     actions(
       viaShare
         ? h('button', { class: 'btn', type: 'button', onclick: () => { share(); close(); } }, 'שמור PDF')
-        : canShare && h('button', { class: 'btn', type: 'button', onclick: () => { share(); close(); } }, 'שלח עותק'),
+        : shareable ? h('button', { class: 'btn', type: 'button', onclick: () => { share(); close(); } }, 'שלח עותק') : null,
       cancelButton(close, 'סגור'))
   ]);
 }
@@ -1077,12 +2033,19 @@ restoreInput.addEventListener('change', async () => {
   openSheet('לשחזר מהגיבוי?', close => {
     const error = errorLine();
     return [
-      h('p', null, 'בגיבוי מ-' + fmtDateTime(exportedAt) + ': ' + peopleCount(data.people.length) + ', חייבים לך ' + money(totalOwed(data)) + '.'),
-      state.people.length > 0 && h('p', null, 'מה שרשום עכשיו (' + peopleCount(state.people.length) + ', ' + money(totalOwed(state)) + ') יוחלף.'),
+      h('p', null, 'בגיבוי מ-' + fmtDateTime(exportedAt) + ': ' + peopleCount(data.people.length) + ', ' + netSentence(data) + '.'),
+      state.people.length > 0 ? h('p', null, 'מה שרשום עכשיו (' + peopleCount(state.people.length) + ', ' + netSentence(state) + ') יוחלף.') : null,
+      data.prices ? h('p', { class: 'sub' }, 'גם המחירון (' + data.prices.length + ' יישובים) יוחלף במחירון שבגיבוי.') : null,
       error,
       actions(
         h('button', { class: 'btn', type: 'button', onclick: () => {
-          const ok = commit(s => Object.assign(s, data, { lastBackupAt: exportedAt }));
+          const ok = commit(s => {
+            s.people = data.people;
+            s.lastRate = data.lastRate;
+            s.lastBackupAt = exportedAt;
+            if (data.prices) s.prices = data.prices; // גיבוי ישן בלי מחירון: המחירון הנוכחי נשאר
+            if (data.waPhone) s.waPhone = data.waPhone;
+          });
           if (!ok) { error.textContent = SAVE_FAILED; return; }
           loadProblem = null;
           render();
@@ -1094,11 +2057,130 @@ restoreInput.addEventListener('change', async () => {
   });
 });
 
+/* ---------- דף חשבון: שליחה והורדה ---------- */
+
+async function sendStatement(personId, mode) {
+  const person = findPerson(personId);
+  if (!person) return;
+  const now = Date.now();
+  let file;
+  try {
+    file = new File([buildStatementPdf(person, now)], (fileSafe('דף חשבון ' + person.name + ' ' + dateStamp(now)) || 'דף חשבון') + '.pdf', { type: 'application/pdf' });
+  } catch (error) {
+    console.error(error);
+    messageSheet('לא הצלחתי ליצור את הקובץ', 'סגור את האפליקציה, פתח שוב ונסה.');
+    return;
+  }
+  if (mode === 'download') { downloadFile(file); toast('הקובץ ירד לטלפון'); return; }
+  await shareFile(file, { title: file.name });
+}
+
+/* ---------- וואטסאפ ----------
+   האפליקציה לא יכולה לשלוח הודעה לבד. היא מכינה הודעה ופותחת את וואטסאפ, ואתה לוחץ "שליחה". */
+
+const MAX_NAMES = 40;
+
+function summaryText(data, now) {
+  const list = byBalance(data);
+  const owed = list.filter(p => balanceOf(p) > 0);
+  const owe = list.filter(p => balanceOf(p) < 0).reverse();
+  const net = netOf(data);
+  const section = (title, people, total, amountOf) => {
+    const rows = people.slice(0, MAX_NAMES).map(p => '• ' + p.name + ': ' + plainMoney(amountOf(p)));
+    if (people.length > MAX_NAMES) rows.push('ועוד ' + (people.length - MAX_NAMES) + ' אנשים');
+    return ['', title + ' (' + plainMoney(total) + '):', ...rows];
+  };
+  const lines = ['סיכום חובות, ' + fmtDate(now), ''];
+  lines.push(net > 0 ? 'נטו: חייבים לי ' + plainMoney(net) : net < 0 ? 'נטו: אני חייב ' + plainMoney(net) : 'נטו: אין חוב');
+  if (owed.length) lines.push(...section('חייבים לי', owed, totalOwed(data), p => balanceOf(p)));
+  if (owe.length) lines.push(...section('אני חייב', owe, totalOwe(data), p => -balanceOf(p)));
+  if (!owed.length && !owe.length) lines.push('', 'אין כרגע חובות פתוחים.');
+  return lines.join('\n');
+}
+
+// מחזיר: '' (בלי מספר), מספר בינלאומי בספרות בלבד, או null אם המספר לא נראה תקין
+function parsePhone(value) {
+  let digits = String(value ?? '').replace(/[^\d]/g, '');
+  if (!digits) return '';
+  if (digits.startsWith('00')) digits = digits.slice(2);
+  if (digits.startsWith('9720')) digits = '972' + digits.slice(4);
+  else if (digits.startsWith('0')) digits = '972' + digits.slice(1);
+  return /^\d{9,15}$/.test(digits) ? digits : null;
+}
+const phoneDisplay = digits => digits.startsWith('972') ? '0' + digits.slice(3) : '+' + digits;
+const waLink = (phone, message) => 'https://wa.me/' + phone + '?text=' + encodeURIComponent(message);
+
+async function sharePdfWithSummary(message) {
+  const now = Date.now();
+  let file;
+  try {
+    file = backupFile(now);
+  } catch (error) {
+    console.error(error);
+    messageSheet('הגיבוי נכשל', 'לא הצלחתי ליצור את ה-PDF. סגור את האפליקציה, פתח שוב ונסה.');
+    return;
+  }
+  const markDone = () => commit(s => { s.lastBackupAt = now; });
+  try {
+    await navigator.share({ files: [file], text: message });
+    markDone();
+  } catch (error) {
+    if (error.name === 'AbortError') return;
+    downloadFile(file);
+    markDone();
+    messageSheet('השיתוף לא עבד', 'ה-PDF ירד לטלפון. פתח את וואטסאפ וצרף אותו משם.');
+  }
+}
+
+function whatsappSheet() {
+  const message = summaryText(state, Date.now());
+  openSheet('שליחה לוואטסאפ', close => {
+    const phone = textInput({ inputmode: 'tel', dir: 'ltr', maxlength: 24, placeholder: '050-0000000', value: state.waPhone ? phoneDisplay(state.waPhone) : '' });
+    const error = errorLine();
+    const read = () => {
+      const parsed = parsePhone(phone.value);
+      if (parsed === null) { error.textContent = 'המספר לא נראה תקין. כתוב כמו 050-1234567, או השאר ריק.'; phone.focus(); }
+      else if (parsed !== (state.waPhone ?? '')) commit(s => { s.waPhone = parsed || null; });
+      return parsed;
+    };
+    return [
+      h('p', null, 'אני מכין הודעה עם הסיכום. אתה בוחר למי לשלוח ולוחץ שליחה בוואטסאפ. האפליקציה לא שולחת לבד.'),
+      h('pre', { class: 'wa-preview' }, message),
+      field('המספר שלי בוואטסאפ (לא חובה)', phone),
+      h('p', { class: 'sub' }, 'עם מספר, ההודעה נפתחת ישר בצ׳אט עם עצמך. בלי מספר, בוחרים איש קשר.'),
+      error,
+      actions(
+        h('button', { class: 'btn', type: 'button', onclick: () => {
+          const parsed = read();
+          if (parsed === null) return;
+          openLink(waLink(parsed, message));
+          close();
+        } }, 'שלח סיכום בטקסט'),
+        canShareFiles() ? h('button', { class: 'btn outline', type: 'button', onclick: () => {
+          const parsed = read();
+          if (parsed === null) return;
+          close();
+          sharePdfWithSummary(message);
+        } }, 'שלח PDF גיבוי + סיכום') : null,
+        cancelButton(close, 'סגור'))
+    ];
+  });
+}
+
 /* ---------- הפעלה ---------- */
 
 render();
 
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  // אם כבר יש גרסה מותקנת וגרסה חדשה לקחה פיקוד, מרעננים פעם אחת כדי שהחדשה תופיע מיד.
+  // לא מרעננים כשחלונית פתוחה, כדי לא למחוק למישהו מה שהוא כותב.
+  const hadController = Boolean(navigator.serviceWorker.controller);
+  let refreshed = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!hadController || refreshed || document.querySelector('dialog[open]')) return;
+    refreshed = true;
+    location.reload();
+  });
   navigator.serviceWorker.register('sw.js').catch(() => {});
 }
 </script>
